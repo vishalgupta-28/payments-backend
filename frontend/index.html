@@ -58,10 +58,8 @@ body.authed .auth-screen{display:none}
   background:linear-gradient(135deg,var(--navy),var(--blue) 55%,var(--cyan));box-shadow:0 8px 20px -6px rgba(0,119,200,.7)}
 .logo em{font-style:normal;color:var(--blue)}
 .auth-brand .logo em{color:#7fd8ff}
-.auth-hero-row{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 234px;gap:36px;align-items:center;padding:28px 0}
-.auth-copy h1{font-size:clamp(34px,4.4vw,54px);letter-spacing:-1.4px;line-height:1.05;margin:0 0 16px}
-.auth-copy p{color:#cfe9ff;font-size:16.5px;line-height:1.65;margin:0;max-width:440px}
-.auth-video{position:relative;margin:0;width:234px;aspect-ratio:9/16;border-radius:32px;overflow:hidden;justify-self:end;
+.auth-hero-row{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 0}
+.auth-video{position:relative;margin:0;width:262px;aspect-ratio:9/16;border-radius:32px;overflow:hidden;
   border:2px solid rgba(255,255,255,.34);background:linear-gradient(160deg,#002e6e,#0077c8 70%,#00b9f1);
   box-shadow:0 34px 64px -18px rgba(0,10,35,.65)}
 .auth-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -112,14 +110,12 @@ body.authed .auth-screen{display:none}
 @media(max-width:980px){
   .auth-screen{grid-template-columns:1fr}
   .auth-brand{padding:28px 24px 30px}
-  .auth-hero-row{grid-template-columns:minmax(0,1fr) 196px;gap:24px;padding:22px 0 6px}
-  .auth-video{width:196px}
+  .auth-hero-row{padding:22px 0 6px}
+  .auth-video{width:212px}
   .auth-side{padding:20px 14px 36px;align-items:flex-start}
 }
 @media(max-width:600px){
-  .auth-hero-row{grid-template-columns:1fr;gap:20px;text-align:center}
-  .auth-copy p{margin:0 auto}
-  .auth-video{justify-self:center;width:min(196px,62vw)}
+  .auth-video{width:min(212px,62vw)}
   .auth-card{padding:26px 20px 22px}
 }
 
@@ -289,10 +285,6 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
   <section class="auth-brand">
     <div class="logo"><span class="mark">$</span>Pay<em>Flow</em></div>
     <div class="auth-hero-row">
-      <div class="auth-copy">
-        <h1>Move money.<br>Skip the password.</h1>
-        <p>Sign in with your personal Google or GitHub account — or use email and password — then open your wallet and send a real transfer.</p>
-      </div>
       <figure class="auth-video" id="authVideoWrap">
         <span class="vid-tag">▶ PayFlow intro</span>
         <video id="authVideo" autoplay muted loop playsinline preload="metadata" aria-label="PayFlow intro video">
