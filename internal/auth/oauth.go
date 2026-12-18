@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -106,6 +107,7 @@ func (h *Handler) oauthCallback(name string) http.HandlerFunc {
 		p := providers()[name]
 		access, err := exchangeCode(r.Context(), p, code)
 		if err != nil {
+			slog.ErrorContext(r.Context(), "oauth exchange failed", "provider", name, "err", err)
 			fail("token_exchange_failed")
 			return
 		}
@@ -116,6 +118,7 @@ func (h *Handler) oauthCallback(name string) http.HandlerFunc {
 		}
 		tokens, err := h.svc.OAuthLogin(r.Context(), name, providerID, email)
 		if err != nil {
+			slog.ErrorContext(r.Context(), "oauth login failed", "provider", name, "err", err)
 			fail("login_failed")
 			return
 		}
