@@ -10,6 +10,7 @@
 #               it a fresh key is generated each boot and old access
 #               tokens stop verifying), GATEWAY_CORS_ORIGINS.
 set -eu
+echo "entrypoint: starting"
 
 : "${DATABASE_URL:?DATABASE_URL is required (Neon free direct connection string)}"
 PORT="${PORT:-10000}"
@@ -40,15 +41,17 @@ openssl pkey -in "$SECRETS/auth_ed25519.pem" -pubout \
 redis-server --bind 127.0.0.1 --port 6379 --daemonize yes \
   --save '' --appendonly no --maxmemory 32mb \
   --maxmemory-policy allkeys-lru --dir /tmp/redis --logfile ''
-until redis-cli -h 127.0.0.1 ping >/dev/null 2>&1; do sleep 1; done
+echo "entrypoint: starting redis"
+i=0; until redis-cli -h 127.0.0.1 ping >/dev/null 2>&1; do i=$((i+1)); [ $i -gt 30 ] && { echo "entrypoint: redis timeout"; break; }; sleep 1; done
+echo "entrypoint: redis ready"
 
 # ------------------------------------------------------------- infra: nats
 # JetStream store is on the ephemeral disk: streams/consumers are recreated
 # by the services on boot; undelivered events are lost on restart/sleep.
 nats-server -a 127.0.0.1 -p 4222 -m 8222 -js -sd /tmp/nats &
-until wget -q -O /dev/null "http://127.0.0.1:8222/healthz?js-enabled-only=true"; do
-  sleep 1
-done
+echo "entrypoint: starting nats"
+i=0; until wget -q -O /dev/null "http://127.0.0.1:8222/healthz?js-enabled-only=true"; do i=$((i+1)); [ $i -gt 30 ] && { echo "entrypoint: nats timeout"; break; }; sleep 1; done
+echo "entrypoint: nats ready"
 
 # ---------------------------------------------------------- database setup
 # Split DATABASE_URL into parts so we can build per-service URLs.
