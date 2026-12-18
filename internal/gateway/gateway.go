@@ -67,6 +67,7 @@ func New(cfg Config) http.Handler {
 
 	wallet := &walletAPI{client: cfg.Wallet}
 	mux.Handle("POST /v1/wallets", private(walletTimeout, rpc(wallet.create)))
+	mux.Handle("GET /v1/wallets", private(walletTimeout, newProxy(cfg.WalletAPI)))
 	mux.Handle("GET /v1/wallets/{id}", private(walletTimeout, rpc(wallet.get)))
 	mux.Handle("GET /v1/wallets/{id}/balance", private(walletTimeout, rpc(wallet.balance)))
 	mux.Handle("POST /v1/wallets/{id}/deposits", private(walletTimeout, rpc(wallet.deposit)))

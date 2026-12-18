@@ -85,6 +85,7 @@ func NewHandler(svc *Service, keys *idempotency.Store) *Handler {
 // Register adds the wallet API's routes to mux.
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("POST /v1/wallets", httpx.HandlerFunc(h.createWallet))
+	mux.Handle("GET /v1/wallets", httpx.HandlerFunc(h.listWallets))
 	mux.Handle("GET /v1/wallets/{id}", httpx.HandlerFunc(h.getWallet))
 	mux.Handle("GET /v1/wallets/{id}/balance", httpx.HandlerFunc(h.getBalance))
 	mux.Handle("POST /v1/wallets/{id}/deposits", httpx.HandlerFunc(h.deposit))
@@ -415,5 +416,18 @@ func (h *Handler) trialBalance(w http.ResponseWriter, r *http.Request) error {
 	if err := download(w, "trial-balance-"+day.Format(time.DateOnly)+".csv").WriteAll(records); err != nil {
 		abort(r, err)
 	}
+	return nil
+}
+
+func (h *Handler) listWallets(w http.ResponseWriter, r *http.Request) error {
+	accs, err := h.as(r).Wallets(r.Context())
+	if err != nil {
+		return err
+	}
+	out := make([]walletResponse, 0, len(accs))
+	for _, a := range accs {
+		out = append(out, toWallet(a))
+	}
+	httpx.WriteJSON(w, r, http.StatusOK, out)
 	return nil
 }

@@ -104,6 +104,14 @@ func (s *Service) CreateWallet(ctx context.Context, ownerID, currency string) (A
 	return acc, err
 }
 
+// Wallets returns the caller's wallets.
+func (s *Service) Wallets(ctx context.Context) ([]Account, error) {
+	if s.user == nil {
+		return nil, ErrWalletNotFound
+	}
+	return s.store.q.ListAccountsByOwner(ctx, *s.user)
+}
+
 // Wallet returns the wallet with the given ID.
 func (s *Service) Wallet(ctx context.Context, id uuid.UUID) (Account, error) {
 	acc, err := s.store.Account(ctx, id)
