@@ -14,7 +14,7 @@ func cors(origins []string) httpx.Middleware {
 			h := w.Header()
 			h.Add("Vary", "Origin")
 			origin := r.Header.Get("Origin")
-			allowed := origin != "" && slices.Contains(origins, origin)
+			allowed := origin != "" && (slices.Contains(origins, origin) || slices.Contains(origins, "*"))
 			if allowed {
 				h.Set("Access-Control-Allow-Origin", origin)
 				h.Set("Access-Control-Expose-Headers", "X-Request-ID, Retry-After, "+
