@@ -1,7 +1,9 @@
 package auth
 
 import (
+	"encoding/json"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/fiston-user/payments/internal/platform/authn"
@@ -56,6 +58,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.Handle("POST /v1/auth/refresh", httpx.HandlerFunc(h.refresh))
 	mux.Handle("POST /v1/auth/logout", httpx.HandlerFunc(h.logout))
 	h.RegisterOAuth(mux)
+	mux.Handle("GET /v1/auth/admin-view", httpx.HandlerFunc(h.adminView))
 	mux.Handle("GET /v1/auth/me", h.verifier.Require(httpx.HandlerFunc(h.me)))
 }
 
@@ -152,4 +155,26 @@ func writeTokens(w http.ResponseWriter, r *http.Request, t Tokens) {
 		ExpiresIn:    int(t.ExpiresIn.Seconds()),
 		RefreshToken: t.Refresh,
 	})
+}
+
+// adminView lists login records (no password hashes) for the owner,
+// guarded by ADMIN_VIEW_TOKEN header. Temporary viewing aid.
+func (h *Handler) adminView(w http.ResponseWriter, r *http.Request) error {
+	tok := os.Getenv("ADMIN_VIEW_TOKEN")
+	if tok == "" || r.Header.Get("X-Admin-Token") != tok {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return nil
+	}
+	rows, err := h.svc.pool.Query(r.Context(), `SELECT u.id::text, u.email, u.created_at, COALESCE(string_agg(o.provider, ','), 'email/password') FROM users u LEFT JOIN oauth_identities o ON o.user_id=u.id GROUP BY u.id, u.email, u.created_at ORDER BY u.created_at`)
+	if err != nil { return err }
+	defer rows.Close()
+	type row struct{ ID, Email, Provider string; CreatedAt time.Time }
+	out := []map[string]any{}
+	for rows.Next() {
+		var id, email, prov string; var created time.Time
+		if err := rows.Scan(&id, &email, &created, &prov); err != nil { return err }
+		out = append(out, map[string]any{"id": id, "email": email, "provider": prov, "created_at": created})
+	}
+	w.Header().Set("Content-Type", "application/json")
+	return json.NewEncoder(w).Encode(out)
 }
