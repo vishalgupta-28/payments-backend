@@ -175,6 +175,11 @@ body.authed .auth-screen{display:none}
 .deposit-btn:hover{background:rgba(255,255,255,.32)}
 .deposit-btn:disabled{opacity:.5;cursor:not-allowed}
 .wallet-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.recv-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;position:relative;z-index:1}
+.recv-stats div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:13px;padding:9px 11px;min-width:0}
+.recv-stats small{display:block;color:#d8fff4;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;line-height:1.35}
+.recv-stats b{font-size:17px;letter-spacing:-.3px}
+.recv-note{position:relative;z-index:1;color:#e2fff7;font-size:12px;line-height:1.55;margin:11px 0 0}
 .copy-btn{flex:1 1 100%;line-height:1.35;white-space:normal}
 .payee-label{display:block;font-size:13px;font-weight:800;margin-bottom:7px;line-height:1.4}
 .payee-row input.invalid{border-color:var(--bad)}
@@ -439,14 +444,19 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
     </section>
 
     <section class="card span4" aria-label="Payee wallet">
-      <h2>Receiver wallet</h2>
-      <p class="sub">The other person's wallet — whoever you set or generate in Send money.</p>
+      <h2>Receiver side — money received</h2>
+      <p class="sub">What the other person got. Generate a payee wallet here and this shows their real balance, read from the API with their own token.</p>
       <div class="wallet payee" id="wallet-payee">
         <div class="flash"></div><div class="delta" id="delta-payee"></div>
-        <div class="who"><div class="avatar">P</div><div><b>Payee</b><small>USD wallet · receiver</small></div></div>
-        <div class="bal">—</div>
-        <div class="held" id="held-payee">Balance stays private</div>
+        <div class="who"><div class="avatar" id="avatar-payee">P</div><div><b id="name-payee">Receiver</b><small id="sub-payee">USD wallet · receiver</small></div></div>
+        <div class="bal" id="bal-payee">—</div>
+        <div class="held" id="held-payee">No receiver yet</div>
+        <div class="recv-stats">
+          <div><small>Received this session</small><b id="recv-total">$0.00</b></div>
+          <div><small>Last received</small><b id="recv-last">—</b></div>
+        </div>
         <div class="wid mono" id="wid-payee">No payee set yet</div>
+        <p class="recv-note" id="recv-note">Tap “Generate payee wallet” in Send money to see the receiver side live.</p>
       </div>
     </section>
 
@@ -473,10 +483,11 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
     </section>
 
     <section class="card span5" aria-label="Balance chart">
-      <h2>Your balance</h2>
-      <p class="sub">Read back from the API after every deposit and transfer.</p>
-      <div class="legend"><span><i style="background:#0077c8"></i>Balance <span id="legBalance"></span></span></div>
-      <svg id="chart" viewBox="0 0 520 220" width="100%" height="220" role="img" aria-label="Line chart of your wallet balance"></svg>
+      <h2>You vs receiver — balance graph</h2>
+      <p class="sub">Your balance goes down, the receiver's goes up — both read back from the API after every transfer.</p>
+      <div class="legend"><span><i style="background:#0077c8"></i>You <span id="legBalance"></span></span><span><i style="background:#00a37a"></i><span id="legReceiverLabel">Receiver</span> <span id="legReceiver"></span></span></div>
+      <svg id="chart" viewBox="0 0 520 220" width="100%" height="220" role="img" aria-label="Line chart comparing your wallet balance with the receiver's"></svg>
+      <p class="hint" id="chartHint">Generate a payee wallet and pay them — the green receiver line will rise as money lands.</p>
     </section>
 
     <section class="card span5" aria-label="History">
@@ -518,7 +529,7 @@ var S = {
   lastTransfer: null,
   volume: 0, count: 0,
   me:    { name:"You", balance:0, walletId:"" },
-  payee: { walletId:"", email:"" },
+  payee: { walletId:"", email:"", token:null, refreshToken:null, balance:null, received:0, lastReceived:0, pts:[], balanceError:"" },
   ledger: [],
   pts: []
 };
@@ -546,8 +557,9 @@ function log(msg, cls){
 
 /* ---------------- rendering ---------------- */
 var shownBal = 0;
-function animateBalance(fromMinor, toMinor){
-  var el = $("bal-me"), start = performance.now(), dur = 700;
+var shownPayeeBal = null;
+function animateBalance(fromMinor, toMinor, elId){
+  var el = $(elId || "bal-me"), start = performance.now(), dur = 800;
   function frame(t){
     var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
     el.textContent = fmt(Math.round(fromMinor + (toMinor - fromMinor) * e));
@@ -565,10 +577,37 @@ function renderWallets(flash, deltaMinor){
   $("avatar-me").textContent = S.me.name.charAt(0).toUpperCase();
   $("fromName").textContent = S.me.name;
   $("wid-payee").textContent = S.payee.walletId ? "wallet · " + S.payee.walletId : "No payee set yet";
-  $("held-payee").textContent = S.payee.email
-    ? "Generated payee · " + S.payee.email
-    : (S.payee.walletId ? "Balance stays private" : "Paste or generate a wallet ID in Send money");
   $("toName").textContent = S.payee.email ? "Generated payee" : "Payee";
+  $("name-payee").textContent = S.payee.email ? "Generated receiver" : "Receiver";
+  $("avatar-payee").textContent = S.payee.walletId ? "R" : "P";
+  $("sub-payee").textContent = S.payee.email ? S.payee.email : "USD wallet · receiver";
+  /* Receiver headline: their real API balance when we hold their token
+     (generated payee); otherwise the amount received this session,
+     since a pasted wallet's balance is private. */
+  var recvShown = !S.payee.walletId ? null
+    : (S.payee.token && typeof S.payee.balance === "number") ? S.payee.balance
+    : S.payee.received;
+  if (recvShown === null){ $("bal-payee").textContent = "—"; shownPayeeBal = null; }
+  else if (shownPayeeBal === null){ $("bal-payee").textContent = fmt(recvShown); shownPayeeBal = recvShown; }
+  else if (shownPayeeBal !== recvShown){ animateBalance(shownPayeeBal, recvShown, "bal-payee"); shownPayeeBal = recvShown; }
+  else $("bal-payee").textContent = fmt(recvShown);
+  $("held-payee").textContent = !S.payee.walletId ? "No receiver yet"
+    : S.payee.token ? "Receiver balance · live from the API"
+    : "Received this session · balance private";
+  $("recv-total").textContent = fmt(S.payee.received);
+  $("recv-last").textContent = S.payee.lastReceived ? "+" + fmt(S.payee.lastReceived) : "—";
+  $("recv-note").textContent = !S.payee.walletId
+    ? "Tap “Generate payee wallet” in Send money to see the receiver side live."
+    : S.payee.balanceError ? "Couldn't read the receiver balance: " + S.payee.balanceError
+    : S.payee.token ? "Live receiver view — balance fetched with the receiver's own token (kept in memory only, never stored)."
+    : "Receiver balance is private — generate a payee wallet here to see receiver side. The graph tracks how much you sent them this session.";
+  $("legReceiverLabel").textContent = S.payee.token ? "Receiver balance" : "Sent to receiver";
+  $("legReceiver").textContent = S.payee.walletId
+    ? fmt(S.payee.token && typeof S.payee.balance === "number" ? S.payee.balance : S.payee.received) : "—";
+  $("chartHint").textContent = !S.payee.walletId
+    ? "Generate a payee wallet and pay them — the green receiver line will rise as money lands."
+    : S.payee.token ? "Green line = receiver's real balance from the API. Blue line = yours."
+    : "Green line = total sent to this receiver this session (their balance is private).";
   if (flash){
     var card = $("wallet-" + flash);
     card.classList.remove("flash-on"); void card.offsetWidth; card.classList.add("flash-on");
@@ -626,13 +665,16 @@ function addHistory(icon, title, sub, amountMinor, stateLabel, stateCls){
   while (feed.children.length > 30) feed.removeChild(feed.lastChild);
 }
 function drawChart(){
-  var pts = S.pts.slice(-24);
-  if (pts.length === 1) pts = [pts[0], pts[0]];
+  var mine = S.pts.slice(-24);
+  var theirs = (S.payee.pts || []).slice(-24);
+  if (mine.length === 1) mine = [mine[0], mine[0]];
+  if (theirs.length === 1) theirs = [theirs[0], theirs[0]];
+  var n = Math.max(mine.length, theirs.length, 2);
   var max = 1000;
-  pts.forEach(function(p){ max = Math.max(max, p); });
+  mine.concat(theirs).forEach(function(p){ max = Math.max(max, p); });
   max = Math.ceil(max * 1.15 / 1000) * 1000;
   var W = 520, H = 220, padL = 46, padB = 22, padT = 12;
-  function X(i){ return padL + (pts.length <= 1 ? 0 : i * (W - padL - 14) / (pts.length - 1)); }
+  function X(i){ return padL + i * (W - padL - 14) / (n - 1); }
   function Y(v){ return padT + (1 - v / max) * (H - padT - padB); }
   var s = "";
   for (var g = 0; g <= 4; g++){
@@ -640,13 +682,18 @@ function drawChart(){
     s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W-10) + '" y2="' + y + '" stroke="var(--line)"/>' +
          '<text x="' + (padL-6) + '" y="' + (y+4) + '" text-anchor="end" font-size="11" fill="var(--muted)">$' + (v/100) + "</text>";
   }
-  if (pts.length){
-    var line = pts.map(function(p,i){ return X(i).toFixed(1) + "," + Y(p).toFixed(1); }).join(" ");
-    var area = padL + "," + Y(0) + " " + line + " " + X(pts.length-1).toFixed(1) + "," + Y(0);
-    s += '<polygon points="' + area + '" fill="#0077c8" opacity="0.12"/>' +
-         '<polyline points="' + line + '" fill="none" stroke="#0077c8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
-         '<circle cx="' + X(pts.length-1) + '" cy="' + Y(pts[pts.length-1]) + '" r="5" fill="#0077c8" stroke="#fff" stroke-width="2"/>';
+  function series(pts, color){
+    if (!pts.length) return "";
+    /* Align the shorter series to the right so the latest points meet. */
+    var off = n - pts.length;
+    var line = pts.map(function(p,i){ return X(i+off).toFixed(1) + "," + Y(p).toFixed(1); }).join(" ");
+    var area = X(off).toFixed(1) + "," + Y(0) + " " + line + " " + X(n-1).toFixed(1) + "," + Y(0);
+    return '<polygon points="' + area + '" fill="' + color + '" opacity="0.12"/>' +
+      '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+      pts.map(function(p,i){ return '<circle cx="' + X(i+off) + '" cy="' + Y(p) + '" r="3.5" fill="' + color + '" stroke="#fff" stroke-width="1.5"/>'; }).join("") +
+      '<circle cx="' + X(n-1) + '" cy="' + Y(pts[pts.length-1]) + '" r="5.5" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
   }
+  s += series(mine, "#0077c8") + series(theirs, "#00a37a");
   $("chart").innerHTML = s;
 }
 function pushPoint(){ S.pts.push(S.me.balance); drawChart(); }
@@ -824,6 +871,47 @@ async function fetchBalance(){
   if (typeof amt === "number") S.me.balance = amt;
   return S.me.balance;
 }
+/* ---- receiver side ---- */
+function resetReceiver(walletId, email, token, refreshToken){
+  S.payee = { walletId: walletId || "", email: email || "", token: token || null,
+              refreshToken: refreshToken || null, balance: null, received: 0,
+              lastReceived: 0, pts: walletId ? [0] : [], balanceError: "" };
+  shownPayeeBal = null;
+}
+/* Read the receiver's real balance with THEIR token (generated payee
+   only — a pasted wallet's balance is private). Pushes a graph point. */
+async function fetchPayeeBalance(){
+  if (!S.payee.token || !S.payee.walletId) return null;
+  try {
+    var r;
+    try {
+      r = await payeeApi("/v1/wallets/" + S.payee.walletId + "/balance",
+                         { timeout: 60000, token: S.payee.token });
+    } catch (e){
+      if (e.status !== 401 || !S.payee.refreshToken) throw e;
+      log("receiver token expired — rotating it and re-reading their balance…", "warn");
+      var ref = await apiOnce("/v1/auth/refresh",
+        { method:"POST", body:{ refresh_token: S.payee.refreshToken } });
+      if (!ref.data || !ref.data.access_token) throw e;
+      S.payee.token = ref.data.access_token;
+      if (ref.data.refresh_token) S.payee.refreshToken = ref.data.refresh_token;
+      r = await payeeApi("/v1/wallets/" + S.payee.walletId + "/balance",
+                         { timeout: 60000, token: S.payee.token });
+    }
+    var amt = balanceAmount(r.data);
+    if (typeof amt !== "number") throw new Error("balance response had no amount");
+    S.payee.balance = amt;
+    S.payee.balanceError = "";
+    S.payee.pts.push(amt);
+    log("receiver balance (from API, receiver's token): " + fmt(amt) +
+        " · received this session " + fmt(S.payee.received), "ok");
+    return amt;
+  } catch (e){
+    S.payee.balanceError = String(e.message || e);
+    log("couldn't read receiver balance: " + S.payee.balanceError, "err");
+    return null;
+  }
+}
 
 /* ---------------- session ---------------- */
 function decodeJwt(token){
@@ -914,7 +1002,7 @@ function clearSession(){
   AUTH.accessToken = null; AUTH.refreshToken = null; AUTH.email = null; AUTH.name = null;
   AUTH.userId = null; AUTH.provider = null; AUTH.expiresAt = 0;
   S.me = { name:"You", balance:0, walletId:"" };
-  S.payee = { walletId:"", email:"" };
+  resetReceiver("", "", null, null);
   S.ledger = []; S.pts = []; S.volume = 0; S.count = 0; S.lastTransfer = null;
   shownBal = 0;
   $("payeeWallet").value = "";
@@ -1075,12 +1163,32 @@ async function sendTransfer(amount, key, payeeWalletId, isRetry){
     S.volume += amount; S.count += 1;
   }
   stepActive(5);
+  var isCurrentPayee = payeeWalletId === S.payee.walletId;
+  if (!isRetry && isCurrentPayee){
+    S.payee.received += amount;
+    S.payee.lastReceived = amount;
+  }
   await fetchBalance();
-  renderWallets("payee", isRetry ? null : amount);
+  var recvBalance = null;
+  if (isCurrentPayee && S.payee.token){
+    recvBalance = await fetchPayeeBalance();
+  } else if (!isRetry && isCurrentPayee){
+    /* Pasted wallet: balance is private, graph tracks session total sent. */
+    S.payee.pts.push(S.payee.received);
+  }
+  renderWallets(isCurrentPayee ? "payee" : null, (!isRetry && isCurrentPayee) ? amount : null);
   pushPoint();
   stepDone(5, fmt(S.me.balance));
-  if (!isRetry) addHistory("→", S.me.name + " → Payee", "Saga completed · " + tid, amount, "COMPLETED", "pill-ok");
-  formMsg("✓ Real transfer completed — " + fmt(amount) + " sent. Balance read back from the API.", "ok");
+  if (!isRetry) addHistory("→", S.me.name + " → Receiver", "Saga completed · " + tid, amount, "COMPLETED", "pill-ok");
+  if (!isRetry && isCurrentPayee)
+    addHistory("↓", "Receiver received " + fmt(amount),
+      recvBalance !== null ? "Receiver balance now " + fmt(recvBalance) + " (from API)"
+                           : "Total received this session " + fmt(S.payee.received),
+      amount, "RECEIVED", "pill-ok");
+  formMsg("✓ Real transfer completed — " + fmt(amount) + " sent" +
+    (isCurrentPayee ? ", receiver got " + fmt(amount) +
+      (recvBalance !== null ? " and their balance is now " + fmt(recvBalance) : "") : "") +
+    ". Balances read back from the API.", "ok");
   finishSaga(t0, tid, key, amount, payeeWalletId, "completed");
 }
 async function deposit(){
@@ -1134,8 +1242,7 @@ function parseAmount(){
 $("payeeBtn").addEventListener("click", function(){
   var id = validatePayee($("payeeWallet").value.trim());
   if (!id) return;
-  if (id !== S.payee.walletId) S.payee.email = "";
-  S.payee.walletId = id;
+  if (id !== S.payee.walletId) resetReceiver(id, "", null, null);
   renderWallets();
   log("payee set to wallet " + id, "info");
   formMsg("Payee set. Enter an amount and press Pay now.", "ok");
@@ -1145,15 +1252,15 @@ $("payeeWallet").addEventListener("input", function(){
   /* Editing the field after setting a payee unsets it, so Pay now can
      never send to a stale ID different from what's on screen. */
   if (S.payee.walletId && this.value.trim() !== S.payee.walletId){
-    S.payee.walletId = ""; S.payee.email = "";
+    resetReceiver("", "", null, null);
     renderWallets();
   }
 });
 /* ---- Generate payee wallet: a wallet ID is minted when a user first
    signs in, so to get a receiver we create a real second user on the
-   backend, log them in, and open their USD wallet. Their token is used
-   only for that wallet call and then discarded — your session is
-   untouched. ---- */
+   backend, log them in, and open their USD wallet. Their token is kept
+   in memory only to show the receiver side (their real balance) — your
+   session is untouched and nothing is stored. ---- */
 function randomToken(len, alphabet){
   var out = "", i;
   if (window.crypto && crypto.getRandomValues){
@@ -1249,11 +1356,18 @@ $("generatePayeeBtn").addEventListener("click", async function(){
     $("payeeWallet").value = walletId;
     $("payeeWallet").classList.remove("invalid");
     $("payeeWallet").removeAttribute("aria-invalid");
-    S.payee.walletId = walletId;
-    S.payee.email = email;
+    /* Keep the receiver's token in memory only, so the receiver panel
+       can read their real balance after each payment. Never stored. */
+    resetReceiver(walletId, email, payeeToken, login.data && login.data.refresh_token);
+    stage = "Generating payee wallet — reading the receiver's starting balance";
+    progress();
+    var startBal = await fetchPayeeBalance();
     renderWallets("payee");
-    log("payee wallet generated ✓ " + walletId + " · " + email + " (real second user)", "ok");
-    formMsg("Payee wallet generated: " + walletId + " (real second user on your backend) — now enter an amount and press Pay now.", "ok");
+    log("payee wallet generated ✓ " + walletId + " · " + email + " (real second user)" +
+        (startBal !== null ? " · receiver balance " + fmt(startBal) : ""), "ok");
+    formMsg("Payee wallet generated: " + walletId + " (real second user on your backend)" +
+      (startBal !== null ? " — receiver balance " + fmt(startBal) + "." : ".") +
+      " Now enter an amount and press Pay now, and watch the receiver side.", "ok");
   } catch (e){
     formMsg("Couldn't generate a payee wallet: " + String(e.message || e) + " — try again, or paste a receiver's wallet ID.", "err");
     log("payee generation failed: " + String(e.message || e), "err");
@@ -1278,7 +1392,7 @@ $("payBtn").addEventListener("click", async function(){
   if (typed && typed !== S.payee.walletId){
     var id = validatePayee(typed);
     if (!id) return;
-    S.payee.walletId = id; S.payee.email = "";
+    resetReceiver(id, "", null, null);
     renderWallets();
     log("payee set to wallet " + id, "info");
   }
