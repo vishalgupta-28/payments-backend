@@ -1,0 +1,40 @@
+# Render Blueprint - FREE tier, single container.
+#
+# One free web service runs the whole system (gateway + auth + wallet +
+# transfer + notification + webhook + NATS JetStream + Redis) via
+# Dockerfile.render / render-entrypoint.sh. PostgreSQL is external:
+# Neon free (no expiry, unlike Render's free Postgres which expires
+# after 30 days). Create a Neon project (region: AWS ap-southeast-1
+# Singapore, to match this service) and paste its DIRECT (non-pooler)
+# connection string as DATABASE_URL when Render prompts.
+#
+# Free-tier reality: 512 MB RAM / 0.1 CPU, sleeps after 15 min idle,
+# ~1 min wake + container bootstrap (keys, DB bootstrap, migrations),
+# 750 instance-hours/month, ephemeral disk (NATS/Redis state resets).
+# Demo/interview use only - not production.
+#
+# plan: free MUST stay explicit: without it Render defaults to a paid plan.
+
+services:
+  - type: web
+    name: payments-backend
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    branch: main
+    autoDeploy: true
+    # No healthCheckPath: the gateway has no public /healthz (probes live
+    # on its internal metrics port); Render's port scan is enough.
+    envVars:
+      # Neon admin/owner connection string (direct, not -pooler).
+      # The entrypoint creates the 5 databases + *_app roles from it.
+      - key: DATABASE_URL
+        sync: false
+      # Optional: paste an Ed25519 private key PEM to keep access tokens
+      # valid across restarts. Leave empty to generate one per boot.
+      - key: AUTH_ED25519_PRIVATE_KEY_PEM
+        sync: false
+      - key: GATEWAY_CORS_ORIGINS
+        value: "*"
