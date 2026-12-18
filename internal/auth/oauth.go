@@ -223,7 +223,7 @@ func (s *Service) OAuthLogin(ctx context.Context, provider, providerUserID, emai
 		err = s.pool.QueryRow(ctx, `SELECT id FROM users WHERE email=$1`, email).Scan(&userID)
 		if errors.Is(err, pgx.ErrNoRows) {
 			err = s.pool.QueryRow(ctx,
-				`INSERT INTO users (email) VALUES ($1) RETURNING id`, email).Scan(&userID)
+				`INSERT INTO users (email, password_hash) VALUES ($1, 'oauth-no-password') RETURNING id`, email).Scan(&userID)
 			if err != nil {
 				return Tokens{}, fmt.Errorf("create oauth user: %w", err)
 			}
