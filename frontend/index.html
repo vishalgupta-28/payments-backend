@@ -41,7 +41,6 @@ body{
 .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
 button{font:inherit;cursor:pointer;min-height:2rem}
 .mono{font-family:"JetBrains Mono",monospace}
-
 /* ---------- top bar ---------- */
 .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 16px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.5px}
@@ -57,7 +56,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(10,157,108,.5);animation:pulse 2s infinite}
 .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad);animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(10,157,108,0)}100%{box-shadow:0 0 0 0 rgba(10,157,108,0)}}
-
 /* ---------- hero ---------- */
 .hero{border-radius:26px;padding:28px 28px 24px;color:#fff;position:relative;overflow:hidden;
   background:linear-gradient(120deg,#001d47,#002e6e 45%,#0077c8 80%,#00b9f1);box-shadow:var(--shadow)}
@@ -71,7 +69,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px)}
 .stat b{display:block;font-size:clamp(18px,3vw,26px);letter-spacing:-.5px}
 .stat span{font-size:12px;color:#bfe2ff;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-
 /* ---------- layout / cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
@@ -79,7 +76,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
 .span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}
 @media(max-width:900px){.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}}
-
 /* ---------- wallets ---------- */
 .wallet{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;min-height:168px;
   background:linear-gradient(130deg,#002e6e,#0077c8 70%,#00b9f1)}
@@ -104,7 +100,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
   border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;min-height:38px;transition:.2s}
 .deposit-btn:hover{background:rgba(255,255,255,.32)}
 .deposit-btn:disabled{opacity:.5;cursor:not-allowed}
-
 /* ---------- send form ---------- */
 .direction{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .dir-box{flex:1;text-align:center;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:11px 6px;font-weight:800}
@@ -133,7 +128,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .ghost-btn:disabled{opacity:.45;cursor:not-allowed}
 .form-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:18px}
 .form-msg.err{color:var(--bad)} .form-msg.ok{color:var(--good)}
-
 /* ---------- saga ---------- */
 .saga-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .state-badge{margin-left:auto;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--line)}
@@ -159,7 +153,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .step.failed .ic{background:rgba(229,72,77,.14);color:var(--bad)}
 .step .tick{position:absolute;top:10px;right:12px;font-weight:800;color:var(--good);opacity:0;transition:.3s}
 .step.done .tick{opacity:1}.step.failed .tick{opacity:1;color:var(--bad)}
-
 /* ---------- tables & feeds ---------- */
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -179,7 +172,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tx .meta small{color:var(--muted);font-size:12px}
 .tx .amt{font-weight:800;text-align:right}.tx .amt small{display:block;font-size:11px;font-weight:800}
 .pill-ok{color:var(--good)}.pill-bad{color:var(--bad)}.pill-wait{color:var(--warn)}
-
 /* ---------- services ---------- */
 .services{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media(max-width:900px){.services{grid-template-columns:repeat(2,1fr)}}
@@ -187,7 +179,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .svc-card .top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px}
 .svc-card p{margin:7px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
 .svc-card .lat{margin-top:9px;font-size:12px;font-weight:700;color:var(--blue)}
-
 /* ---------- log / chart / live ---------- */
 .log{background:var(--log-bg);color:var(--log-ink);border-radius:16px;padding:14px 16px;height:300px;overflow-y:auto;
   font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.75}
@@ -207,29 +198,29 @@ body.live .live-panel{display:block}
 .connect-btn:disabled{opacity:.55;cursor:not-allowed}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.7}
-
 /* ---------- auth screen ---------- */
 body:not(.authed) .wrap{display:none}
 body.authed .auth-screen{display:none}
-.auth-screen{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;gap:0}
-.auth-brand{position:relative;overflow:hidden;color:#fff;padding:44px 48px;display:flex;flex-direction:column;justify-content:center;
-  background:linear-gradient(140deg,#001d47,#002e6e 45%,#0077c8 82%,#00b9f1)}
-.auth-brand::after{content:"";position:absolute;right:-120px;bottom:-140px;width:420px;height:420px;border-radius:50%;
-  border:44px solid rgba(255,255,255,.12)}
-.auth-brand::before{content:"";position:absolute;left:-80px;top:-100px;width:300px;height:300px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.25),transparent 65%)}
+[hidden]{display:none!important}
+.auth-screen{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1.08fr .92fr}
+.auth-brand{position:relative;overflow:hidden;color:#fff;padding:40px 48px;display:flex;flex-direction:column;
+  background:linear-gradient(150deg,#00193f,#002e6e 48%,#0077c8 85%,#00a8e8)}
+.auth-brand::after{content:"";position:absolute;right:-150px;bottom:-170px;width:440px;height:440px;border-radius:50%;
+  border:46px solid rgba(255,255,255,.10)}
+.auth-brand::before{content:"";position:absolute;left:-90px;top:-110px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
 .auth-brand .logo{position:relative;z-index:1}
-.auth-brand h1{position:relative;z-index:1;font-size:clamp(30px,4.6vw,48px);letter-spacing:-1.2px;line-height:1.08;margin:26px 0 12px;max-width:520px}
-.auth-brand>p,.auth-copy p{position:relative;z-index:1;color:#cfe9ff;font-size:16px;line-height:1.6;max-width:500px;margin:0}
-.auth-feats{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px;max-width:560px}
-.auth-feat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px)}
-.auth-feat b{display:block;font-size:14.5px;margin-bottom:3px}
-.auth-feat span{font-size:12.5px;color:#bfe2ff;line-height:1.5;display:block}
-.auth-hero-row{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:28px;align-items:center;margin-top:24px}
-.auth-copy h1{margin-top:0}
-.auth-video{position:relative;margin:0;width:208px;aspect-ratio:9/16;border-radius:30px;overflow:hidden;justify-self:end;
+.auth-hero-row{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 234px;
+  gap:36px;align-items:center;padding:28px 0}
+.auth-copy h1{font-size:clamp(34px,4.4vw,54px);letter-spacing:-1.4px;line-height:1.05;margin:0 0 16px}
+.auth-copy p{color:#cfe9ff;font-size:16.5px;line-height:1.65;margin:0;max-width:440px}
+.auth-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.auth-pills span{font-size:12.5px;font-weight:700;color:#e6f5ff;background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 13px}
+.auth-foot{position:relative;z-index:1;color:rgba(207,233,255,.75);font-size:12.5px;font-weight:600;letter-spacing:.3px;margin:0}
+.auth-video{position:relative;margin:0;width:234px;aspect-ratio:9/16;border-radius:32px;overflow:hidden;justify-self:end;
   border:3px solid rgba(255,255,255,.35);background:linear-gradient(160deg,#002e6e,#0077c8 70%,#00b9f1);
-  box-shadow:0 30px 60px -18px rgba(0,10,35,.75)}
+  box-shadow:0 34px 64px -18px rgba(0,10,35,.75)}
 .auth-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .auth-video .vid-tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,20,50,.55);color:#fff;
   font-size:11px;font-weight:800;letter-spacing:.4px;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
@@ -240,49 +231,144 @@ body.authed .auth-screen{display:none}
 .sound-btn:hover{background:rgba(0,45,100,.8)}
 .sound-btn[aria-pressed="true"]{background:linear-gradient(120deg,var(--blue),var(--cyan));border-color:rgba(255,255,255,.9)}
 .auth-video.no-video{display:none}
-@media(max-width:900px){.auth-hero-row{grid-template-columns:minmax(0,1fr) 190px}.auth-video{width:190px}}
-@media(max-width:640px){
-  .auth-hero-row{grid-template-columns:1fr;gap:20px;margin-top:18px}
-  .auth-video{justify-self:center;width:min(212px,68vw)}
-}
-.auth-side{display:flex;align-items:center;justify-content:center;padding:28px 20px}
-.auth-card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:26px;
-  padding:30px 30px 26px;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
-.auth-card h2{margin:0 0 4px;font-size:24px;letter-spacing:-.6px}
-.auth-card .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px;line-height:1.55}
-.auth-tabs{display:flex;background:var(--panel-solid);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:14px}
-.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:800;padding:11px;border-radius:999px;min-height:42px;transition:.25s}
-.auth-tabs button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 6px 16px -6px rgba(0,150,220,.8)}
-.auth-mode{display:flex;gap:8px;margin-bottom:18px}
-.auth-mode button{flex:1;border:1.5px solid var(--line);background:var(--panel-solid);color:var(--muted);font-weight:800;
-  border-radius:14px;padding:11px 8px;min-height:48px;font-size:13.5px;line-height:1.3}
-.auth-mode button small{display:block;font-weight:600;font-size:11.5px}
-.auth-mode button.on{border-color:var(--cyan);color:var(--blue);box-shadow:0 0 0 3px rgba(0,185,241,.18)}
+.auth-side{display:flex;align-items:center;justify-content:center;padding:32px 24px}
+.auth-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:28px;
+  padding:34px 34px 28px;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.auth-head{display:flex;align-items:flex-start;gap:14px}
+.auth-head h2{margin:0;font-size:27px;letter-spacing:-.7px;flex:1}
+.auth-mode{display:flex;background:var(--panel-solid);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.auth-mode button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12.5px;
+  padding:8px 13px;border-radius:999px;min-height:34px;transition:.25s}
+.auth-mode button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.auth-card .sub{color:var(--muted);font-size:14px;margin:8px 0 24px;line-height:1.55}
+.provider-btn{width:100%;display:flex;align-items:center;gap:13px;border-radius:15px;padding:0 18px;min-height:56px;
+  font-size:15.5px;font-weight:700;margin-bottom:12px;transition:.18s;position:relative;text-align:left}
+.provider-btn svg{flex:none}
+.provider-btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(0,40,90,.45)}
+.provider-btn.google{background:#fff;color:#1f2937;border:1.5px solid #d7dee8}
+.provider-btn.github{background:#101828;color:#fff;border:1.5px solid #101828}
+.demo-badge{display:none;margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  background:rgba(232,147,12,.16);color:var(--warn);border:1px solid rgba(232,147,12,.45);border-radius:999px;padding:4px 9px}
+body.live .demo-badge{display:inline-block}
+.divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px;font-weight:700;margin:20px 0 18px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
 .field{margin-bottom:13px}
 .field label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.2px}
 .field .inwrap{position:relative}
 .field input{width:100%;border:2px solid var(--line);background:var(--panel-solid);color:var(--ink);border-radius:14px;
-  padding:13px 15px;font:inherit;font-weight:600;outline:none;min-height:50px}
+  padding:14px 15px;font:inherit;font-weight:600;outline:none;min-height:54px}
 .field input:focus{border-color:var(--cyan)}
 .field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;
   color:var(--blue);font-weight:800;font-size:12.5px;padding:9px 10px;min-height:38px}
-.auth-msg{font-size:13px;font-weight:700;margin:12px 0 0;min-height:18px;line-height:1.5}
+.live-toggle{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin:2px 0 14px}
+.live-toggle button{border:0;background:transparent;color:var(--blue);font-weight:800;padding:6px 2px;min-height:36px}
+.auth-msg{font-size:13px;font-weight:700;margin:12px 0 0;min-height:18px;line-height:1.55}
 .auth-msg.err{color:var(--bad)} .auth-msg.ok{color:var(--good)} .auth-msg.wait{color:var(--warn)}
 .auth-progress{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
 .auth-progress i{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--teal));transition:width 1s linear}
-.auth-progress[hidden]{display:none}
-.auth-hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:14px}
+.auth-hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin:16px 0 0;text-align:center}
 .spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;
   border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .8s linear infinite}
+.spinner.dark{border-color:rgba(0,60,120,.25);border-top-color:var(--blue)}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:900px){
+/* check-your-inbox state */
+.inbox-icon{width:68px;height:68px;border-radius:50%;margin:6px auto 18px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 16px 32px -12px rgba(0,140,220,.7)}
+.auth-inbox{text-align:center}
+.auth-inbox h2{margin:0 0 8px;font-size:25px;letter-spacing:-.6px}
+.auth-inbox>p{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 20px}
+.mail-preview{text-align:left;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.mail-preview .from{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.mail-preview .subj{font-weight:800;font-size:15.5px;margin:4px 0 6px}
+.mail-preview p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 14px}
+.inbox-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.inbox-actions button{border:0;background:transparent;color:var(--blue);font-weight:800;padding:9px 12px;min-height:40px;border-radius:10px}
+.inbox-actions button:hover{background:rgba(0,150,220,.1)}
+/* provider account-picker modal */
+.modal-overlay{position:fixed;inset:0;z-index:50;background:rgba(2,18,40,.55);backdrop-filter:blur(6px);
+  display:grid;place-items:center;padding:18px}
+.modal-card{width:100%;max-width:390px;background:var(--panel-solid);color:var(--ink);border-radius:24px;
+  padding:30px 28px 22px;box-shadow:0 34px 70px -20px rgba(0,10,35,.65);text-align:center;animation:modalin .25s ease}
+@keyframes modalin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.modal-logo{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+  background:var(--bg);border:1px solid var(--line)}
+.modal-card h3{margin:0 0 4px;font-size:21px;letter-spacing:-.4px}
+.modal-card .to{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+.account-row{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:transparent;
+  border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;min-height:64px;transition:.18s;color:var(--ink)}
+.account-row:hover{border-color:var(--cyan);background:rgba(0,150,220,.06)}
+.account-row .avatar{width:42px;height:42px;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));border:0;flex:none}
+.account-row b{display:block;font-size:15px}
+.account-row small{color:var(--muted);font-size:13px}
+.modal-note{font-size:12.5px;color:var(--muted);line-height:1.6;margin:16px 0 4px}
+.modal-cancel{border:0;background:transparent;color:var(--blue);font-weight:800;padding:10px 16px;min-height:42px;border-radius:10px}
+.modal-connecting{padding:22px 0 12px;font-weight:700;color:var(--muted);font-size:14.5px}
+@media(max-width:980px){
   .auth-screen{grid-template-columns:1fr}
-  .auth-brand{padding:30px 24px 26px}
-  .auth-feats{grid-template-columns:1fr 1fr}
-  .auth-side{padding:18px 14px 34px;align-items:flex-start}
+  .auth-brand{padding:28px 24px 30px}
+  .auth-hero-row{grid-template-columns:minmax(0,1fr) 196px;gap:24px;padding:22px 0 6px}
+  .auth-video{width:196px}
+  .auth-foot{display:none}
+  .auth-side{padding:20px 14px 36px;align-items:flex-start}
 }
-@media(max-width:520px){.auth-feats{grid-template-columns:1fr}.auth-card{padding:24px 20px 20px}}
-
+@media(max-width:600px){
+  .auth-hero-row{grid-template-columns:1fr;gap:20px;text-align:center}
+  .auth-copy p{margin:0 auto}
+  .auth-pills{justify-content:center}
+  .auth-video{justify-self:center;width:min(196px,62vw)}
+  .auth-card{padding:26px 20px 22px}
+  .auth-head{flex-wrap:wrap}
+}
+/* unified theme: one gradient + glass across brand, video and sign-in card */
+.auth-screen{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(150deg,#00193f,#002e6e 42%,#0077c8 78%,#00a8e8)}
+.auth-screen::before{content:"";position:absolute;left:-90px;top:-110px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none}
+.auth-screen::after{content:"";position:absolute;right:-160px;bottom:-190px;width:480px;height:480px;border-radius:50%;
+  border:48px solid rgba(255,255,255,.10);pointer-events:none}
+.auth-brand{background:transparent;overflow:visible;z-index:1}
+.auth-brand::before,.auth-brand::after{display:none}
+.auth-side{position:relative;z-index:1}
+.auth-video{border:2px solid rgba(255,255,255,.34);border-radius:32px;
+  box-shadow:0 34px 64px -18px rgba(0,10,35,.65)}
+.auth-card{background:rgba(3,30,68,.52);border:2px solid rgba(255,255,255,.34);border-radius:32px;
+  box-shadow:0 34px 64px -18px rgba(0,10,35,.65);backdrop-filter:blur(18px);color:#fff}
+.auth-card .sub{color:#c4e2f8}
+.auth-mode{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.auth-mode button{color:#c4e2f8}
+.auth-mode button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+.provider-btn.google{border-color:rgba(255,255,255,.55)}
+.provider-btn.github{background:rgba(4,16,34,.88);border-color:rgba(255,255,255,.34)}
+.divider{color:#a9d2f2}
+.divider::before,.divider::after{background:rgba(255,255,255,.28)}
+.auth-card .field label{color:#c4e2f8}
+.auth-card .field input{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.30);color:#fff}
+.auth-card .field input::placeholder{color:rgba(207,233,255,.55)}
+.auth-card .field input:focus{border-color:var(--cyan);background:rgba(255,255,255,.14)}
+.auth-card .field .eye{color:#7fd8ff}
+.live-toggle{color:#c4e2f8}
+.live-toggle button{color:#7fd8ff}
+.auth-msg.err{color:#ffa3a8}.auth-msg.ok{color:#5eeaa8}.auth-msg.wait{color:#ffd166}
+.auth-progress{background:rgba(255,255,255,.20)}
+.auth-hint{color:rgba(207,233,255,.82)}
+.auth-inbox>p{color:#c4e2f8}
+.mail-preview{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28)}
+.mail-preview .from{color:#a9d2f2}
+.mail-preview p{color:#c4e2f8}
+.inbox-actions button{color:#7fd8ff}
+.inbox-actions button:hover{background:rgba(255,255,255,.12)}
+.modal-card{background:rgba(4,34,76,.92);border:2px solid rgba(255,255,255,.34);border-radius:32px;
+  box-shadow:0 34px 64px -18px rgba(0,10,35,.65);backdrop-filter:blur(18px);color:#fff}
+.modal-logo{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.modal-card .to{color:#c4e2f8}
+.account-row{border-color:rgba(255,255,255,.30);color:#fff}
+.account-row:hover{border-color:var(--cyan);background:rgba(255,255,255,.10)}
+.account-row small{color:#c4e2f8}
+.modal-note{color:rgba(207,233,255,.82)}
+.modal-cancel{color:#7fd8ff}
+.modal-connecting{color:#c4e2f8}
+.spinner.dark{border-color:rgba(255,255,255,.30);border-top-color:#7fd8ff}
+.demo-badge{background:rgba(255,209,102,.16);color:#ffd166;border-color:rgba(255,209,102,.5)}
 /* ---------- user chip / session ---------- */
 .user-chip{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
   border-radius:999px;padding:5px 14px 5px 5px;backdrop-filter:blur(12px);font-weight:700;font-size:13px;max-width:100%}
@@ -307,21 +393,24 @@ body.authed .auth-screen{display:none}
 .session-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .session-actions .connect-btn{flex:1;min-width:160px}
 .session-actions .ghost-btn{flex:1;min-width:160px;width:auto;margin-top:0}
-
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
 <body>
-
 <div class="auth-screen" id="authScreen">
   <section class="auth-brand">
     <div class="logo"><span class="mark">$</span>Pay<em style="color:#7fd8ff">Flow</em></div>
     <div class="auth-hero-row">
       <div class="auth-copy">
-        <h1>Sign in to your payments backend.</h1>
-        <p>Real authentication, the way your microservices do it — short-lived JWT access tokens, rotating refresh tokens, and ownership checks on every wallet.</p>
+        <h1>Move money.<br>Skip the password.</h1>
+        <p>Sign in with Google, GitHub, or a login link sent to your email — then watch a real transfer saga run across your payments microservices.</p>
+        <div class="auth-pills">
+          <span>EdDSA JWT · 15-min TTL</span>
+          <span>Rotating refresh tokens</span>
+          <span>Ownership checks</span>
+        </div>
       </div>
       <figure class="auth-video" id="authVideoWrap">
         <span class="vid-tag">▶ PayFlow intro</span>
@@ -332,55 +421,87 @@ body.authed .auth-screen{display:none}
         <button type="button" class="sound-btn" id="soundBtn" aria-pressed="false" aria-label="Turn video sound on">🔇 Sound off</button>
       </figure>
     </div>
-    <div class="auth-feats">
-      <div class="auth-feat"><b>🔐 EdDSA JWT · 15-min TTL</b><span>Access tokens signed with Ed25519, verified at the gateway on every request — no database lookup.</span></div>
-      <div class="auth-feat"><b>🔁 Rotating refresh tokens</b><span>Every refresh mints a new pair and kills the old one. Replay of a stolen token is a theft signal.</span></div>
-      <div class="auth-feat"><b>🧂 Argon2id passwords</b><span>Slow, memory-hard hashing. Plain passwords are never stored or logged.</span></div>
-      <div class="auth-feat"><b>👀 Ownership checks</b><span>Your token asking for someone else's wallet gets a 404 — other people's money doesn't exist.</span></div>
-    </div>
+    <p class="auth-foot">Gateway · Auth · Wallet · Transfer · Notification · Webhook</p>
   </section>
   <section class="auth-side">
-    <form class="auth-card" id="authForm" novalidate>
-      <h2 id="authTitle">Welcome back</h2>
-      <p class="sub" id="authSub">Log in to open your wallet and run a real transfer saga.</p>
-      <div class="auth-tabs" role="group" aria-label="Login or sign up">
-        <button type="button" id="tabLogin" class="on" aria-pressed="true">Log in</button>
-        <button type="button" id="tabSignup" aria-pressed="false">Sign up</button>
+    <div class="auth-card">
+      <div id="authMain">
+        <div class="auth-head">
+          <h2 id="authTitle">Sign in</h2>
+          <div class="auth-mode" role="group" aria-label="Demo or live backend">
+            <button type="button" id="authModeDemo" class="on" aria-pressed="true">Demo</button>
+            <button type="button" id="authModeLive" aria-pressed="false">Live backend</button>
+          </div>
+        </div>
+        <p class="sub" id="authSub">Choose how you want to continue to your dashboard.</p>
+        <button type="button" class="provider-btn google" id="googleBtn"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.47-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a7.2 7.2 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Continue with Google</span><span class="demo-badge">Demo only</span></button>
+        <button type="button" class="provider-btn github" id="githubBtn"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>Continue with GitHub</span><span class="demo-badge">Demo only</span></button>
+        <div class="divider" id="authDivider">or with email</div>
+        <form id="authForm" novalidate>
+          <div class="field">
+            <label for="authEmail">Email address</label>
+            <div class="inwrap"><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+          </div>
+          <div id="liveFields" hidden>
+            <div class="field">
+              <label for="authPassword">Password</label>
+              <div class="inwrap">
+                <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
+                <button type="button" class="eye" id="eyeBtn" aria-label="Show or hide password">Show</button>
+              </div>
+            </div>
+            <div class="field" id="confirmField" hidden>
+              <label for="authConfirm">Confirm password</label>
+              <div class="inwrap"><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password"></div>
+            </div>
+            <div class="field">
+              <label for="authGateway">Backend gateway URL</label>
+              <div class="inwrap"><input id="authGateway" type="url" inputmode="url" value="https://payments-backend-5jg0.onrender.com"></div>
+            </div>
+            <div class="live-toggle"><span id="liveToggleText">New here?</span><button type="button" id="liveToggleBtn">Create an account</button></div>
+          </div>
+          <button class="pay-btn" id="authSubmit" type="submit">Send login link</button>
+        </form>
+        <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
+        <div class="auth-progress" id="authProgress" hidden aria-hidden="true"><i id="authProgressBar"></i></div>
+        <p class="auth-hint" id="authHint"></p>
       </div>
-      <div class="auth-mode" role="group" aria-label="Demo or live backend">
-        <button type="button" id="authModeDemo" class="on" aria-pressed="true">⚡ Demo<small>instant · simulated JWT</small></button>
-        <button type="button" id="authModeLive" aria-pressed="false">🔌 Live backend<small>real API on Render</small></button>
-      </div>
-      <div class="field">
-        <label for="authEmail">Email</label>
-        <div class="inwrap"><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-      </div>
-      <div class="field">
-        <label for="authPassword">Password</label>
-        <div class="inwrap">
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
-          <button type="button" class="eye" id="eyeBtn" aria-label="Show or hide password">Show</button>
+      <div class="auth-inbox" id="authInbox" hidden>
+        <div class="inbox-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></div>
+        <h2>Check your inbox</h2>
+        <p id="inboxText"></p>
+        <div class="mail-preview">
+          <div class="from">From · PayFlow</div>
+          <div class="subj">Your PayFlow login link</div>
+          <p>Tap the button below to sign in and open your dashboard. This link is just for you — don't share it.</p>
+          <button type="button" class="pay-btn" id="openMagicBtn">Open login link →</button>
+        </div>
+        <div class="auth-msg" id="inboxMsg" role="status" aria-live="polite"></div>
+        <div class="inbox-actions">
+          <button type="button" id="resendBtn">Resend link</button>
+          <button type="button" id="inboxBackBtn">Use a different email</button>
         </div>
       </div>
-      <div class="field" id="confirmField" style="display:none">
-        <label for="authConfirm">Confirm password</label>
-        <div class="inwrap"><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password"></div>
-      </div>
-      <div class="field" id="gatewayField" style="display:none">
-        <label for="authGateway">Backend gateway URL</label>
-        <div class="inwrap"><input id="authGateway" type="url" inputmode="url" value="https://payments-backend-5jg0.onrender.com"></div>
-      </div>
-      <button class="pay-btn" id="authSubmit" type="submit">Log in →</button>
-      <button class="ghost-btn" id="guestBtn" type="button">⚡ One-tap demo — no signup needed</button>
-      <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
-      <div class="auth-progress" id="authProgress" hidden aria-hidden="true"><i id="authProgressBar"></i></div>
-      <p class="auth-hint" id="authHint">Demo mode accepts any email and password and mints a simulated JWT with a live TTL countdown — clearly labelled, no real account. Switch to Live backend to authenticate against your real gateway.</p>
-    </form>
+    </div>
   </section>
+  <div class="modal-overlay" id="providerModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-logo" id="modalLogo"></div>
+      <h3 id="modalTitle">Choose an account</h3>
+      <p class="to" id="modalTo">to continue to PayFlow</p>
+      <div id="modalPicker">
+        <button type="button" class="account-row" id="accountRow">
+          <span class="avatar" id="accountAvatar">A</span>
+          <span><b id="accountName">Alex Demo</b><small id="accountDetail"></small></span>
+        </button>
+        <p class="modal-note" id="modalNote"></p>
+        <button type="button" class="modal-cancel" id="modalCancel">Cancel</button>
+      </div>
+      <div class="modal-connecting" id="modalConnecting" hidden><span class="spinner dark"></span><span id="connectingText"></span></div>
+    </div>
+  </div>
 </div>
-
 <div class="wrap" id="appWrap">
-
   <div class="topbar">
     <div class="logo"><span class="mark">$</span>Pay<em>Flow</em></div>
     <div class="spacer"></div>
@@ -393,7 +514,6 @@ body.authed .auth-screen{display:none}
       <button id="modeLive" aria-pressed="false">Live backend</button>
     </div>
   </div>
-
   <section class="hero">
     <h1>Money moves. Watch every step of it.</h1>
     <p>A realtime window into your payments microservices — gateway, auth, wallet holds, the transfer saga, double-entry ledger, notifications and webhooks, as each payment flows through.</p>
@@ -405,7 +525,6 @@ body.authed .auth-screen{display:none}
       <div class="stat"><b id="statLedger">Balanced ✓</b><span>Ledger check</span></div>
     </div>
   </section>
-
   <section class="card" style="margin-top:16px" aria-label="Session and JWT">
     <h2>🎟️ Your session — JWT &amp; authorization</h2>
     <p class="sub" id="sessionSub">Decoded live from your access token. When the TTL runs out, PayFlow rotates your refresh token automatically — watch it happen, or force it now.</p>
@@ -441,7 +560,6 @@ body.authed .auth-screen{display:none}
       </div>
     </div>
   </section>
-
   <div class="grid">
     <section class="card span4" aria-label="Alice wallet">
       <div class="wallet" id="wallet-alice">
@@ -453,7 +571,6 @@ body.authed .auth-screen{display:none}
         <button class="deposit-btn" data-deposit="alice">＋ Deposit $50</button>
       </div>
     </section>
-
     <section class="card span4" aria-label="Send money">
       <h2>💸 Send money</h2>
       <p class="sub">One tap runs the full saga. Amounts go to the API in minor units (1500 = $15.00).</p>
@@ -475,7 +592,6 @@ body.authed .auth-screen{display:none}
       <button class="ghost-btn" id="retryBtn" disabled>↩ Retry with same key (dedupe test)</button>
       <div class="form-msg" id="formMsg" role="status"></div>
     </section>
-
     <section class="card span4" aria-label="Bob wallet">
       <div class="wallet bob" id="wallet-bob">
         <div class="flash"></div><div class="delta" id="delta-bob"></div>
@@ -486,7 +602,6 @@ body.authed .auth-screen{display:none}
         <button class="deposit-btn" data-deposit="bob">＋ Deposit $50</button>
       </div>
     </section>
-
     <section class="card span12" aria-label="Saga visualizer">
       <div class="saga-head">
         <div>
@@ -498,7 +613,6 @@ body.authed .auth-screen{display:none}
       <div class="progress"><i id="sagaProgress"></i></div>
       <div class="steps" id="steps"></div>
     </section>
-
     <section class="card span7" aria-label="Ledger">
       <h2>📒 Double-entry ledger</h2>
       <p class="sub" id="ledgerSub">Every movement is two balanced entries. Holds park money in a Holds account; capture releases it to the receiver. Debits must always equal credits.</p>
@@ -508,7 +622,6 @@ body.authed .auth-screen{display:none}
       </table></div>
       <div class="balanced" id="ledgerCheck"></div>
     </section>
-
     <section class="card span5" aria-label="Balance chart">
       <h2>📈 Balances over time</h2>
       <p class="sub">Derived from the ledger, updated after every event.</p>
@@ -518,26 +631,22 @@ body.authed .auth-screen{display:none}
       </div>
       <svg id="chart" viewBox="0 0 520 220" width="100%" height="220" role="img" aria-label="Line chart of Alice and Bob balances"></svg>
     </section>
-
     <section class="card span5" aria-label="History">
       <h2>🧾 Transaction history</h2>
       <p class="sub">Newest first, streamed in as transfers settle.</p>
       <div class="feed" id="history"></div>
     </section>
-
     <section class="card span7" aria-label="Event log">
       <h2>📡 Event log</h2>
       <p class="sub">The realtime stream behind the UI — API calls, saga events, outbox, webhooks.</p>
       <div class="log" id="log" aria-live="polite"></div>
     </section>
-
     <section class="card span12" aria-label="Services">
       <h2>🧩 Microservices</h2>
       <p class="sub" id="svcSub">Six Go services behind the gateway, talking over gRPC with mTLS, PostgreSQL per service, Redis and NATS JetStream for events.</p>
       <div class="services" id="services"></div>
     </section>
   </div>
-
   <footer>
     PayFlow frontend for the payments-backend microservices project · API: <span class="mono">POST /v1/auth/register · /v1/auth/login · /v1/auth/refresh · /v1/auth/logout · GET /v1/auth/me · /v1/wallets · /v1/wallets/{id}/deposits · /v1/transfers</span> (202 + poll) · amounts in minor units<br>
     Demo data is simulated in-browser and clearly labelled; Live mode talks to the gateway URL you provide.
@@ -557,7 +666,6 @@ var uuid = function(){
 };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
-
 /* ---------------- state ---------------- */
 var S = {
   mode: "demo",            // "demo" | "live"
@@ -575,7 +683,6 @@ var S = {
   historyPts: [ {alice:0,bob:0}, {alice:5000,bob:0}, {alice:3500,bob:1500} ],
   live: { base:"", connected:false }
 };
-
 var STEPS = [
   { icon:"🌐", title:"Gateway receives request", svc:"gateway",      detail:"rate limit · timeout · routing" },
   { icon:"🔐", title:"JWT verified",             svc:"auth",         detail:"Bearer token · ownership check" },
@@ -586,7 +693,6 @@ var STEPS = [
   { icon:"✉️", title:"Notification sent",        svc:"notification", detail:"outbox → NATS → email" },
   { icon:"🪝", title:"Webhook delivered",        svc:"webhook",      detail:"transfer.completed.v1 · signed" }
 ];
-
 var SERVICES = [
   { name:"Gateway",      icon:"🌐", desc:"Public REST API, JWT check, rate limiting, request routing.", lat:12 },
   { name:"Auth",         icon:"🔐", desc:"Register/login, rotating refresh tokens, theft detection.",   lat:18 },
@@ -595,7 +701,6 @@ var SERVICES = [
   { name:"Notification", icon:"✉️", desc:"Consumes outbox events from NATS, sends email receipts.",    lat:31 },
   { name:"Webhook",      icon:"🪝", desc:"Signed event deliveries to merchant endpoints, with retries.", lat:27 }
 ];
-
 /* ---------------- log ---------------- */
 function log(msg, cls){
   var el = document.createElement("div");
@@ -604,7 +709,6 @@ function log(msg, cls){
   while (box.children.length > 220) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
 }
-
 /* ---------------- rendering ---------------- */
 function animateBalance(who, fromMinor, toMinor){
   var el = $("bal-" + who), start = performance.now(), dur = 700;
@@ -705,7 +809,6 @@ function pushPoint(){
   S.historyPts.push({ alice:S.users.alice.balance, bob:S.users.bob.balance });
   drawChart();
 }
-
 /* ---------------- saga steps UI ---------------- */
 function buildSteps(){
   $("steps").innerHTML = STEPS.map(function(st, i){
@@ -768,10 +871,8 @@ function updateServiceLatencies(){
   });
 }
 setInterval(function(){ if (S.mode === "demo") updateServiceLatencies(); }, 3000);
-
 /* ---------------- demo engine ---------------- */
 function shortId(prefix){ return prefix + "_" + Math.random().toString(16).slice(2, 10); }
-
 async function demoPay(amount, key){
   var from = S.from, to = S.to;
   var F = S.users[from], T = S.users[to];
@@ -871,7 +972,6 @@ function finishSaga(t0, tid, key, amount, state){
   $("idemKey").textContent = S.idemKey;
   log("saga finished in " + secs + "s · transfer " + tid + " · state=" + state, state === "completed" ? "ok" : "warn");
 }
-
 async function demoDeposit(who){
   var u = S.users[who], amt = 5000, ref = shortId("dep");
   log("POST /v1/wallets/" + u.walletId + "/deposits {amount:5000} · Idempotency-Key: " + uuid().slice(0, 8) + "…", "info");
@@ -886,7 +986,6 @@ async function demoDeposit(who){
   addHistory("🏦", "Deposit → " + u.name, "Balanced against external account · " + ref, amt, "COMPLETED", "pill-ok");
   log("wallet: deposit " + fmt(amt) + " credited to " + u.name + " · new balance " + fmt(u.balance), "ok");
 }
-
 /* ---------------- controls ---------------- */
 function parseAmount(){
   var v = parseFloat($("amount").value);
@@ -952,7 +1051,6 @@ document.querySelectorAll("[data-deposit]").forEach(function(btn){
     setBusy(false);
   });
 });
-
 /* ---------------- mode switching ---------------- */
 var demoSnapshot = null;
 function snapshotDemo(){
@@ -983,12 +1081,9 @@ function setMode(mode){
   $("authModeLive").classList.toggle("on", mode === "live");
   $("authModeDemo").setAttribute("aria-pressed", String(mode === "demo"));
   $("authModeLive").setAttribute("aria-pressed", String(mode === "live"));
-  $("gatewayField").style.display = mode === "live" ? "" : "none";
   $("failToggle").disabled = mode === "live";
   $("failToggle").style.opacity = mode === "live" ? ".45" : "1";
-  $("authHint").textContent = mode === "live"
-    ? "Live mode calls your real gateway on Render (https://payments-backend-5jg0.onrender.com): POST /v1/auth/register, /v1/auth/login, /v1/auth/refresh, /v1/auth/logout. Your account, wallet and transfers are stored in the Render PostgreSQL database. Passwords must be 12–128 characters (argon2id). On the free tier, waking from sleep can take ~90 seconds and securely hashing your password another 15–70 seconds — login/signup can take a minute or more. Please wait and don't resubmit; PayFlow allows up to 3 minutes."
-    : "Demo mode accepts any email and password and mints a simulated JWT with a live TTL countdown — clearly labelled, no real account. Switch to Live backend to authenticate against your real gateway.";
+  updateAuthModeUI();
   if (wasAuthed){
     clearSession();
     authMsg("Switched to " + (mode === "live" ? "Live backend" : "Demo") + " — sign in again to continue.", "ok");
@@ -996,7 +1091,6 @@ function setMode(mode){
 }
 $("modeDemo").addEventListener("click", function(){ setMode("demo"); });
 $("modeLive").addEventListener("click", function(){ setMode("live"); });
-
 /* ---------------- live backend ---------------- */
 async function api(path, opts){
   opts = opts || {};
@@ -1159,13 +1253,10 @@ async function liveDeposit(who){
   addHistory("🏦", "Deposit → " + u.name, "Live backend", 5000, "COMPLETED", "pill-ok");
   log("deposit credited · " + u.name + " balance " + fmt(u.balance) + " (from API)", "ok");
 }
-
-
 /* ---------------- authentication & session ---------------- */
-var AUTH = { tab:"login", email:null, userId:null, accessToken:null, refreshToken:null,
+var AUTH = { tab:"login", provider:null, email:null, userId:null, accessToken:null, refreshToken:null,
              issuedAt:0, expiresAt:0, ttlTotal:900, refreshing:false, demo:false };
 var bobBackup = null;
-
 function b64url(obj){
   return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
     .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1223,7 +1314,7 @@ function renderSession(){
   $("tokAccess").textContent = truncTok(AUTH.accessToken);
   $("tokRefresh").textContent = truncTok(AUTH.refreshToken);
   $("sessionSub").textContent = AUTH.demo
-    ? "Demo session — this JWT is simulated in your browser (same shape and 15-minute TTL as the backend). Refresh rotates it exactly like the real flow."
+    ? "Signed in via " + (AUTH.provider || "demo") + ". Demo session — this JWT is simulated in your browser (same shape and 15-minute TTL as the backend). Refresh rotates it exactly like the real flow."
     : "Decoded live from the JWT your backend issued. Every wallet and transfer call carries it as Authorization: Bearer. On expiry (or a 401), PayFlow rotates the refresh token automatically.";
   $("payeeRow").style.display = AUTH.demo ? "none" : "";
   tickTtl();
@@ -1249,7 +1340,6 @@ function tickTtl(){
   }
 }
 setInterval(tickTtl, 1000);
-
 async function refreshSession(){
   if (AUTH.refreshing) return;
   if (!AUTH.refreshToken) throw new Error("No refresh token in session.");
@@ -1271,8 +1361,9 @@ async function refreshSession(){
 }
 function clearSession(){
   AUTH.accessToken = null; AUTH.refreshToken = null; AUTH.email = null; AUTH.userId = null;
-  AUTH.expiresAt = 0; S.live.connected = false;
+  AUTH.provider = null; AUTH.expiresAt = 0; S.live.connected = false;
   document.body.classList.remove("authed");
+  resetAuthView();
   window.scrollTo(0, 0);
 }
 async function doLogout(){
@@ -1295,7 +1386,6 @@ $("refreshBtn").addEventListener("click", async function(){
   catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
   this.disabled = false;
 });
-
 function displayName(email){
   if (!email) return "You";
   var p = email.split("@")[0].replace(/[._-]+/g, " ").trim();
@@ -1326,10 +1416,9 @@ function enterApp(){
   }
   setBusy(false);
 }
-
 /* demo reseed with the signed-in user's name */
-function reseedDemo(email){
-  var name = displayName(email);
+function reseedDemo(email, nameOverride){
+  var name = nameOverride || displayName(email);
   S.users.alice = { name:name, balance:3500, held:0, walletId:"demo-" + name.toLowerCase().replace(/\s+/g,"-") + "-001",
                     token:AUTH.accessToken, email:email, emailDemo:email };
   S.users.bob = { name:"Bob", balance:1500, held:0, walletId:"demo-bob-001", token:null,
@@ -1353,7 +1442,6 @@ function reseedDemo(email){
   $("sub-alice").textContent = "USD wallet · you";
   $("sub-bob").textContent = "USD wallet · payee";
 }
-
 /* live sign-in: wake backend, auth, wallet, payee */
 async function liveAuth(email, password, isSignup){
   var base = $("authGateway").value.trim().replace(/\/+$/, "");
@@ -1392,7 +1480,6 @@ async function liveAuth(email, password, isSignup){
   var me = await api("/v1/auth/me", { token: AUTH.accessToken });
   if (me.data && me.data.id) AUTH.userId = me.data.id;
   log("GET /v1/auth/me → " + (me.data && me.data.email) + " · id " + AUTH.userId, "ok");
-
   setAuthStage("Signed in — opening your USD wallet");
   var name = displayName(email);
   S.users.alice = { name:name, balance:0, held:0, walletId:"", token:AUTH.accessToken, email:email, emailDemo:email };
@@ -1424,7 +1511,6 @@ async function liveAuth(email, password, isSignup){
   S.live.connected = true;
   log("signed in ✓ " + name + " " + fmt(S.users.alice.balance) + " · Bob " + fmt(S.users.bob.balance) + " — press Pay for a real saga", "ok");
 }
-
 /* payee override */
 $("payeeBtn").addEventListener("click", function(){
   var id = $("payeeWallet").value.trim();
@@ -1452,8 +1538,7 @@ $("payeeReset").addEventListener("click", async function(){
   applyNames(); renderWallets();
   log("payee reset to Bob (" + bobBackup.walletId + ")", "info");
 });
-
-/* auth form wiring */
+/* auth form wiring — Google / GitHub / email magic link (+ live email+password) */
 function authMsg(msg, cls){ var m = $("authMsg"); m.textContent = msg; m.className = "auth-msg " + (cls || ""); }
 /* Patient progress for the free tier: ~90s wake + 15-70s argon2. One submit only. */
 var authProgressTimer = null, authProgressStart = 0, authProgressStage = "", authInFlight = false;
@@ -1479,84 +1564,184 @@ function stopAuthProgress(){
   clearInterval(authProgressTimer); authProgressTimer = null;
   $("authProgress").hidden = true;
 }
-function setAuthTab(tab){
+function updateAuthModeUI(){
+  var live = S.mode === "live";
+  $("liveFields").hidden = !live;
+  $("authDivider").textContent = live ? "or with email + password" : "or with email";
+  $("authSub").textContent = live
+    ? "Your live backend supports email + password today. Google, GitHub and magic links aren't configured on it yet — those open a labelled demo session."
+    : "Choose how you want to continue to your dashboard.";
+  $("authSubmit").textContent = live
+    ? (AUTH.tab === "signup" ? "Create account & open wallet" : "Log in to live backend")
+    : "Send login link";
+  $("authHint").textContent = live
+    ? "Live mode authenticates against your real Render gateway — account, wallet and transfers are stored in its PostgreSQL database. Passwords must be 12–128 characters. Free tier can take a minute or more to wake; PayFlow waits up to 3 minutes, so don't resubmit."
+    : "Demo mode simulates Google, GitHub and magic-link sign-in in your browser and mints a simulated JWT — no real account, email or OAuth happens. Switch to Live backend for real authentication.";
+}
+function setLiveTab(tab){
   AUTH.tab = tab;
-  $("tabLogin").classList.toggle("on", tab === "login");
-  $("tabSignup").classList.toggle("on", tab === "signup");
-  $("tabLogin").setAttribute("aria-pressed", String(tab === "login"));
-  $("tabSignup").setAttribute("aria-pressed", String(tab === "signup"));
-  $("confirmField").style.display = tab === "signup" ? "" : "none";
-  $("authTitle").textContent = tab === "signup" ? "Create your account" : "Welcome back";
-  $("authSub").textContent = tab === "signup"
-    ? "Sign up, get a wallet with $50, and pay Bob through the real saga."
-    : "Log in to open your wallet and run a real transfer saga.";
-  $("authSubmit").textContent = tab === "signup" ? "Sign up & open wallet →" : "Log in →";
+  $("confirmField").hidden = tab !== "signup";
+  $("liveToggleText").textContent = tab === "signup" ? "Already have an account?" : "New here?";
+  $("liveToggleBtn").textContent = tab === "signup" ? "Log in instead" : "Create an account";
   $("authPassword").setAttribute("autocomplete", tab === "signup" ? "new-password" : "current-password");
+  updateAuthModeUI();
   authMsg("");
 }
-$("tabLogin").addEventListener("click", function(){ setAuthTab("login"); });
-$("tabSignup").addEventListener("click", function(){ setAuthTab("signup"); });
-$("authModeDemo").addEventListener("click", function(){ setMode("demo"); });
-$("authModeLive").addEventListener("click", function(){ setMode("live"); });
+function resetAuthView(){
+  $("authInbox").hidden = true;
+  $("authMain").hidden = false;
+  $("providerModal").hidden = true;
+  $("modalPicker").hidden = false;
+  $("modalConnecting").hidden = true;
+  var m = $("inboxMsg"); m.textContent = ""; m.className = "auth-msg";
+}
+$("liveToggleBtn").addEventListener("click", function(){
+  setLiveTab(AUTH.tab === "signup" ? "login" : "signup");
+});
+$("authModeDemo").addEventListener("click", function(){ setMode("demo"); authMsg(""); });
+$("authModeLive").addEventListener("click", function(){ setMode("live"); authMsg(""); });
 $("eyeBtn").addEventListener("click", function(){
   var inp = $("authPassword");
   inp.type = inp.type === "password" ? "text" : "password";
   this.textContent = inp.type === "password" ? "Show" : "Hide";
 });
-$("guestBtn").addEventListener("click", function(){
-  setMode("demo");
-  $("authEmail").value = "guest@payflow.app";
-  $("authPassword").value = "demo-password";
-  $("authForm").requestSubmit();
+/* enter a labelled demo session (provider / magic-link simulation) */
+async function enterDemoSession(email, providerLabel, nameOverride){
+  AUTH.demo = true; AUTH.userId = null; AUTH.provider = providerLabel;
+  storeTokens(mintDemoTokens(email), email);
+  reseedDemo(email, nameOverride);
+  log("demo sign-in via " + providerLabel + " ✓ simulated JWT issued for " + email + " (EdDSA shape, 15-min TTL)", "ok");
+  log("seed state: you deposited $50.00, paid Bob $15.00 → you $35.00 · Bob $15.00", "info");
+  enterApp();
+  formMsg("✓ Signed in via " + providerLabel + " (demo). Press Pay now and watch the saga — your JWT TTL is ticking in the session panel.", "ok");
+}
+/* --- Google / GitHub account-picker simulation --- */
+var PROVIDERS = {
+  google: { label:"Google", detail:"alex.demo@example.com", email:"alex.demo@example.com" },
+  github: { label:"GitHub", detail:"@alex-demo", email:"alex.demo@example.com" }
+};
+var pendingProvider = null;
+function openProviderModal(key){
+  pendingProvider = key;
+  var pr = PROVIDERS[key];
+  $("modalLogo").innerHTML = $(key + "Btn").querySelector("svg").outerHTML;
+  $("modalTitle").textContent = "Choose an account";
+  $("modalTo").textContent = "to continue to PayFlow with " + pr.label;
+  $("accountDetail").textContent = pr.detail;
+  $("modalNote").textContent = S.mode === "live"
+    ? pr.label + " sign-in isn't configured on your live backend yet (it supports email + password only). Continuing opens a clearly-labelled demo session instead — no real " + pr.label + " authentication happens."
+    : "Demo simulation — no real " + pr.label + " sign-in happens. Picking the account opens a demo session with a simulated JWT.";
+  $("modalPicker").hidden = false;
+  $("modalConnecting").hidden = true;
+  $("providerModal").hidden = false;
+  $("accountRow").focus();
+}
+function closeProviderModal(){ $("providerModal").hidden = true; pendingProvider = null; }
+$("googleBtn").addEventListener("click", function(){ openProviderModal("google"); });
+$("githubBtn").addEventListener("click", function(){ openProviderModal("github"); });
+$("modalCancel").addEventListener("click", closeProviderModal);
+$("providerModal").addEventListener("click", function(ev){ if (ev.target === this) closeProviderModal(); });
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && !$("providerModal").hidden) closeProviderModal();
 });
+$("accountRow").addEventListener("click", async function(){
+  if (!pendingProvider || authInFlight) return;
+  var pr = PROVIDERS[pendingProvider];
+  authInFlight = true;
+  $("modalPicker").hidden = true;
+  $("modalConnecting").hidden = false;
+  $("connectingText").textContent = "Connecting to " + pr.label + " (demo simulation)…";
+  await sleep(950);
+  if (S.mode !== "demo") setMode("demo"); /* labelled demo session, never fake live OAuth */
+  closeProviderModal();
+  await enterDemoSession(pr.email, pr.label + " (demo simulation)", "Alex");
+  authInFlight = false;
+});
+/* --- email magic link (demo) / email+password (live) --- */
+var pendingMagicEmail = null;
 $("authForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
-  if (authInFlight) return; // never send a second login/signup while one is in flight
+  if (authInFlight) return; /* never send a second login/signup while one is in flight */
   var email = $("authEmail").value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ authMsg("Enter a valid email address.", "err"); return; }
+  var btn = $("authSubmit");
+  if (S.mode === "demo"){
+    /* Magic link, simulated honestly: nothing is emailed. */
+    authInFlight = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Sending login link…';
+    await sleep(950);
+    pendingMagicEmail = email;
+    $("inboxText").innerHTML = "A login link is on its way to <b>" + esc(email) + "</b>. " +
+      "In Demo mode no real email is sent — here's the simulated message, exactly as it would land in your inbox:";
+    $("authMain").hidden = true;
+    $("authInbox").hidden = false;
+    $("openMagicBtn").focus();
+    log("magic link simulated for " + email + " — demo mode, no real email sent", "warn");
+    btn.disabled = false;
+    btn.textContent = "Send login link";
+    authInFlight = false;
+    return;
+  }
+  /* Live mode: real email+password against the Render gateway. No fake magic link. */
   var password = $("authPassword").value;
   var isSignup = AUTH.tab === "signup";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ authMsg("Enter a valid email address.", "err"); return; }
   if (!password){ authMsg("Enter your password.", "err"); return; }
   if (isSignup && password !== $("authConfirm").value){ authMsg("Passwords don't match.", "err"); return; }
-  if (S.mode === "live" && isSignup && (password.length < 12 || password.length > 128)){
+  if (isSignup && (password.length < 12 || password.length > 128)){
     authMsg("Backend rule: password must be 12–128 characters.", "err"); return;
   }
-  var btn = $("authSubmit");
   authInFlight = true;
   btn.disabled = true;
-  $("guestBtn").disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>' + (S.mode === "live" ? "Please wait — free backend waking…" : "Signing in…");
-  if (S.mode === "live") startAuthProgress(isSignup ? "Signing you up" : "Logging you in");
-  var authOk = false;
+  btn.innerHTML = '<span class="spinner"></span>Please wait — free backend waking…';
+  startAuthProgress(isSignup ? "Signing you up" : "Logging you in");
   try {
-    if (S.mode === "demo"){
-      AUTH.demo = true; AUTH.userId = null;
-      await sleep(550);
-      storeTokens(mintDemoTokens(email), email);
-      reseedDemo(email);
-      log("demo " + (isSignup ? "signup" : "login") + " ✓ simulated JWT issued for " + email + " (EdDSA shape, 15-min TTL)", "ok");
-      log("seed state: you deposited $50.00, paid Bob $15.00 → you $35.00 · Bob $15.00", "info");
-      enterApp();
-      formMsg("✓ Signed in (demo). Press Pay now and watch the saga — your JWT TTL is ticking in the session panel.", "ok");
-    } else {
-      await liveAuth(email, password, isSignup);
-      enterApp();
-      formMsg("✓ Signed in to your live backend. Hit Pay now for a real transfer saga.", "ok");
-    }
-    authOk = true;
+    AUTH.provider = "email + password (live backend)";
+    await liveAuth(email, password, isSignup);
+    enterApp();
+    formMsg("✓ Signed in to your live backend. Hit Pay now for a real transfer saga.", "ok");
     authMsg("");
   } catch (e){
-    authMsg(String(e.message || e) + (S.mode === "live" ? " — check the gateway URL, that the Render service is awake, and CORS." : ""), "err");
+    authMsg(String(e.message || e) + " — check the gateway URL, that the Render service is awake, and CORS.", "err");
     log(String(e.message || e), "err");
   }
   stopAuthProgress();
   authInFlight = false;
   btn.disabled = false;
-  $("guestBtn").disabled = false;
-  if (authOk) setAuthTab(AUTH.tab);
-  else btn.textContent = isSignup ? "Sign up & open wallet →" : "Log in →";
+  updateAuthModeUI();
 });
-
+/* clicking the (simulated) login link lands on the dashboard */
+$("openMagicBtn").addEventListener("click", async function(){
+  if (!pendingMagicEmail || authInFlight) return;
+  authInFlight = true;
+  this.disabled = true;
+  this.innerHTML = '<span class="spinner"></span>Verifying your login link…';
+  await sleep(800);
+  var email = pendingMagicEmail;
+  pendingMagicEmail = null;
+  resetAuthView();
+  await enterDemoSession(email, "email magic link (demo)");
+  this.disabled = false;
+  this.textContent = "Open login link →";
+  authInFlight = false;
+});
+$("resendBtn").addEventListener("click", async function(){
+  if (!pendingMagicEmail) return;
+  this.disabled = true;
+  var m = $("inboxMsg");
+  m.textContent = "Resending…";
+  m.className = "auth-msg wait";
+  await sleep(800);
+  m.textContent = "Simulated resend to " + pendingMagicEmail + " — still Demo mode, so no real email was sent. Use “Open login link” above.";
+  m.className = "auth-msg ok";
+  this.disabled = false;
+});
+$("inboxBackBtn").addEventListener("click", function(){
+  pendingMagicEmail = null;
+  resetAuthView();
+  $("authEmail").focus();
+});
+updateAuthModeUI();
 /* ---------------- login intro video + sound toggle ---------------- */
 (function(){
   var video = $("authVideo"), wrap = $("authVideoWrap"), btn = $("soundBtn");
@@ -1589,7 +1774,6 @@ $("authForm").addEventListener("submit", async function(ev){
   if (reduced) video.pause();
   setSoundUI();
 })();
-
 /* ---------------- init ---------------- */
 S.users.alice.emailDemo = "alice@example.com";
 S.users.bob.emailDemo = "bob@example.com";
