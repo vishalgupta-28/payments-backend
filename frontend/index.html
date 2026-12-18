@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>PayFlow — Realtime Payments Dashboard</title>
+<title>PayFlow — Payments Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -28,7 +28,6 @@
   }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
   margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; color:var(--ink);
   background:
@@ -41,50 +40,129 @@ body{
 .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
 button{font:inherit;cursor:pointer;min-height:2rem}
 .mono{font-family:"JetBrains Mono",monospace}
-/* ---------- top bar ---------- */
-.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 16px}
+[hidden]{display:none!important}
+
+/* ---------- auth screen: one unified theme across video + sign-in ---------- */
+body:not(.authed) .wrap{display:none}
+body.authed .auth-screen{display:none}
+.auth-screen{position:relative;overflow:hidden;color:#fff;min-height:100vh;min-height:100dvh;
+  display:grid;grid-template-columns:1.08fr .92fr;
+  background:linear-gradient(150deg,#00193f,#002e6e 42%,#0077c8 78%,#00a8e8)}
+.auth-screen::before{content:"";position:absolute;left:-90px;top:-110px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none}
+.auth-screen::after{content:"";position:absolute;right:-160px;bottom:-190px;width:480px;height:480px;border-radius:50%;
+  border:48px solid rgba(255,255,255,.10);pointer-events:none}
+.auth-brand{position:relative;z-index:1;padding:40px 48px;display:flex;flex-direction:column}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.5px}
 .logo .mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:19px;
   background:linear-gradient(135deg,var(--navy),var(--blue) 55%,var(--cyan));box-shadow:0 8px 20px -6px rgba(0,119,200,.7)}
 .logo em{font-style:normal;color:var(--blue)}
+.auth-brand .logo em{color:#7fd8ff}
+.auth-hero-row{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 234px;gap:36px;align-items:center;padding:28px 0}
+.auth-copy h1{font-size:clamp(34px,4.4vw,54px);letter-spacing:-1.4px;line-height:1.05;margin:0 0 16px}
+.auth-copy p{color:#cfe9ff;font-size:16.5px;line-height:1.65;margin:0;max-width:440px}
+.auth-video{position:relative;margin:0;width:234px;aspect-ratio:9/16;border-radius:32px;overflow:hidden;justify-self:end;
+  border:2px solid rgba(255,255,255,.34);background:linear-gradient(160deg,#002e6e,#0077c8 70%,#00b9f1);
+  box-shadow:0 34px 64px -18px rgba(0,10,35,.65)}
+.auth-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.auth-video .vid-tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,20,50,.55);color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.4px;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.sound-btn{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:2;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;
+  background:rgba(0,20,50,.62);color:#fff;font-weight:800;font-size:13.5px;padding:11px 18px;min-height:44px;
+  backdrop-filter:blur(8px);box-shadow:0 10px 24px -8px rgba(0,0,0,.7);transition:.2s}
+.sound-btn:hover{background:rgba(0,45,100,.8)}
+.sound-btn[aria-pressed="true"]{background:linear-gradient(120deg,var(--blue),var(--cyan));border-color:rgba(255,255,255,.9)}
+.auth-video.no-video{display:none}
+.auth-side{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding:32px 24px}
+.auth-card{width:100%;max-width:430px;background:rgba(3,30,68,.52);border:2px solid rgba(255,255,255,.34);
+  border-radius:32px;padding:34px 34px 28px;backdrop-filter:blur(18px);
+  box-shadow:0 34px 64px -18px rgba(0,10,35,.65);color:#fff}
+.auth-card h2{margin:0;font-size:27px;letter-spacing:-.7px}
+.auth-card .sub{color:#c4e2f8;font-size:14px;margin:8px 0 24px;line-height:1.55}
+.provider-btn{width:100%;display:flex;align-items:center;gap:13px;border-radius:15px;padding:0 18px;min-height:56px;
+  font-size:15.5px;font-weight:700;margin-bottom:12px;transition:.18s;text-decoration:none}
+.provider-btn svg{flex:none}
+.provider-btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(0,40,90,.45)}
+.provider-btn.google{background:#fff;color:#1f2937;border:1.5px solid rgba(255,255,255,.55)}
+.provider-btn.github{background:rgba(4,16,34,.88);color:#fff;border:1.5px solid rgba(255,255,255,.34)}
+.provider-btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.divider{display:flex;align-items:center;gap:14px;color:#a9d2f2;font-size:12.5px;font-weight:700;margin:20px 0 18px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.28)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;font-weight:800;color:#c4e2f8;margin-bottom:6px;letter-spacing:.2px}
+.field .inwrap{position:relative}
+.field input{width:100%;border:2px solid rgba(255,255,255,.30);background:rgba(255,255,255,.10);color:#fff;
+  border-radius:14px;padding:14px 15px;font:inherit;font-weight:600;outline:none;min-height:54px}
+.field input::placeholder{color:rgba(207,233,255,.55)}
+.field input:focus{border-color:var(--cyan);background:rgba(255,255,255,.14)}
+.field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;
+  color:#7fd8ff;font-weight:800;font-size:12.5px;padding:9px 10px;min-height:38px}
+.auth-toggle{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#c4e2f8;margin:2px 0 14px}
+.auth-toggle button{border:0;background:transparent;color:#7fd8ff;font-weight:800;padding:6px 2px;min-height:36px}
+.auth-msg{font-size:13px;font-weight:700;margin:12px 0 0;min-height:18px;line-height:1.55}
+.auth-msg.err{color:#ffa3a8}.auth-msg.ok{color:#5eeaa8}.auth-msg.wait{color:#ffd166}
+.auth-progress{height:9px;border-radius:99px;background:rgba(255,255,255,.20);overflow:hidden;margin-top:12px}
+.auth-progress i{display:block;height:100%;width:2%;border-radius:99px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan),var(--teal));transition:width 1s linear}
+.auth-hint{font-size:12.5px;color:rgba(207,233,255,.82);line-height:1.65;margin:16px 0 0;text-align:center}
+.spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;
+  border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:980px){
+  .auth-screen{grid-template-columns:1fr}
+  .auth-brand{padding:28px 24px 30px}
+  .auth-hero-row{grid-template-columns:minmax(0,1fr) 196px;gap:24px;padding:22px 0 6px}
+  .auth-video{width:196px}
+  .auth-side{padding:20px 14px 36px;align-items:flex-start}
+}
+@media(max-width:600px){
+  .auth-hero-row{grid-template-columns:1fr;gap:20px;text-align:center}
+  .auth-copy p{margin:0 auto}
+  .auth-video{justify-self:center;width:min(196px,62vw)}
+  .auth-card{padding:26px 20px 22px}
+}
+
+/* ---------- dashboard ---------- */
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 16px}
 .topbar .spacer{flex:1}
-.mode-toggle{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;backdrop-filter:blur(12px)}
-.mode-toggle button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:9px 18px;border-radius:999px;min-height:38px;transition:.25s}
-.mode-toggle button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 6px 16px -6px rgba(0,150,220,.8)}
 .status-pill{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:9px 14px;border-radius:999px;
   background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(10,157,108,.5);animation:pulse 2s infinite}
 .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad);animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(10,157,108,0)}100%{box-shadow:0 0 0 0 rgba(10,157,108,0)}}
-/* ---------- hero ---------- */
+.user-chip{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:5px 14px 5px 5px;backdrop-filter:blur(12px);font-weight:700;font-size:13px;max-width:100%}
+.user-chip .avatar{width:32px;height:32px;font-size:14px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;flex:none}
+.ttl-pill{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600}
+.ttl-pill.low{color:var(--warn);border-color:var(--warn)}
+.logout-btn{border:1px solid var(--line);background:var(--panel);color:var(--bad);font-weight:800;border-radius:999px;
+  padding:9px 16px;min-height:38px;backdrop-filter:blur(12px)}
 .hero{border-radius:26px;padding:28px 28px 24px;color:#fff;position:relative;overflow:hidden;
   background:linear-gradient(120deg,#001d47,#002e6e 45%,#0077c8 80%,#00b9f1);box-shadow:var(--shadow)}
 .hero::after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%)}
 .hero h1{margin:0 0 6px;font-size:clamp(26px,4.5vw,40px);letter-spacing:-.8px;line-height:1.12;max-width:620px}
 .hero p{margin:0;color:#cfe9ff;max-width:600px;font-size:15px;line-height:1.55}
-.hero .mode-note{display:inline-flex;gap:8px;align-items:center;margin-top:14px;background:rgba(255,255,255,.14);
-  border:1px solid rgba(255,255,255,.35);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px;position:relative;z-index:1}
 .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px)}
 .stat b{display:block;font-size:clamp(18px,3vw,26px);letter-spacing:-.5px}
 .stat span{font-size:12px;color:#bfe2ff;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-/* ---------- layout / cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
-.card h2{margin:0 0 4px;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:9px}
+.card h2{margin:0 0 4px;font-size:17px;letter-spacing:-.3px}
 .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
-.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}
-@media(max-width:900px){.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}}
-/* ---------- wallets ---------- */
+.span4{grid-column:span 4}.span5{grid-column:span 5}.span7{grid-column:span 7}.span12{grid-column:span 12}
+@media(max-width:900px){.span4,.span5,.span7{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}}
 .wallet{position:relative;overflow:hidden;border-radius:20px;padding:20px;color:#fff;min-height:168px;
   background:linear-gradient(130deg,#002e6e,#0077c8 70%,#00b9f1)}
-.wallet.bob{background:linear-gradient(130deg,#043b2e,#00997a 65%,#00c2a8)}
+.wallet.payee{background:linear-gradient(130deg,#043b2e,#00997a 65%,#00c2a8)}
 .wallet::after{content:"";position:absolute;right:-50px;bottom:-80px;width:200px;height:200px;border-radius:50%;
   border:26px solid rgba(255,255,255,.14)}
 .wallet .who{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
-.avatar{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);
-  display:grid;place-items:center;font-weight:800;font-size:17px}
+.wallet .avatar{background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55)}
 .wallet .who b{font-size:16px}.wallet .who small{display:block;color:#d6efff;font-weight:600;font-size:12px}
 .wallet .bal{font-size:40px;font-weight:800;letter-spacing:-1.2px;margin:14px 0 2px;position:relative;z-index:1}
 .wallet .held{font-size:13px;color:#d6efff;font-weight:600;position:relative;z-index:1;min-height:18px}
@@ -96,17 +174,21 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .delta{position:absolute;right:18px;top:64px;font-weight:800;font-size:19px;opacity:0;z-index:2}
 .delta.show{animation:rise 1.6s ease forwards}
 @keyframes rise{0%{opacity:0;transform:translateY(8px)}18%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-.deposit-btn{margin-top:12px;position:relative;z-index:1;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.45);
-  border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;min-height:38px;transition:.2s}
+.deposit-btn{margin-top:12px;position:relative;z-index:1;background:rgba(255,255,255,.18);color:#fff;
+  border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;min-height:38px;transition:.2s}
 .deposit-btn:hover{background:rgba(255,255,255,.32)}
 .deposit-btn:disabled{opacity:.5;cursor:not-allowed}
-/* ---------- send form ---------- */
 .direction{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.dir-box{flex:1;text-align:center;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:11px 6px;font-weight:800}
+.dir-box{flex:1;text-align:center;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;
+  padding:11px 6px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dir-box small{display:block;color:var(--muted);font-weight:600;font-size:11.5px}
-.swap-btn{width:42px;height:42px;border-radius:50%;border:0;color:#fff;font-size:18px;flex:none;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 8px 18px -6px rgba(0,150,220,.8);transition:transform .35s}
-.swap-btn:active{transform:rotate(180deg)}
+.dir-arrow{font-size:20px;color:var(--blue);flex:none}
+.payee-row{display:flex;gap:8px;margin-bottom:14px}
+.payee-row input{flex:1;min-width:0;border:2px solid var(--line);background:var(--panel-solid);color:var(--ink);
+  border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;outline:none;min-height:50px}
+.payee-row input:focus{border-color:var(--cyan)}
+.payee-row button{border:0;border-radius:14px;padding:12px 18px;color:#fff;font-weight:800;min-height:50px;
+  background:linear-gradient(120deg,var(--navy),var(--blue),var(--cyan))}
 .amount-row{display:flex;align-items:center;gap:8px;background:var(--panel-solid);border:2px solid var(--line);border-radius:16px;padding:6px 16px}
 .amount-row:focus-within{border-color:var(--cyan)}
 .amount-row span{font-size:26px;font-weight:800;color:var(--muted)}
@@ -114,7 +196,6 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .chip{border:1px solid var(--line);background:var(--panel-solid);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13px;min-height:38px}
 .chip:hover{border-color:var(--cyan);color:var(--blue)}
-.chip[aria-pressed="true"]{background:#fff1f2;border-color:var(--bad);color:var(--bad)}
 .idem{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--panel-solid);
   border:1px dashed var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px}
 .idem code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
@@ -126,9 +207,8 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .ghost-btn{width:100%;margin-top:10px;border:1px solid var(--line);background:transparent;color:var(--blue);
   border-radius:14px;padding:12px;font-weight:800;min-height:46px}
 .ghost-btn:disabled{opacity:.45;cursor:not-allowed}
-.form-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:18px}
-.form-msg.err{color:var(--bad)} .form-msg.ok{color:var(--good)}
-/* ---------- saga ---------- */
+.form-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:18px;line-height:1.55}
+.form-msg.err{color:var(--bad)} .form-msg.ok{color:var(--good)} .form-msg.wait{color:var(--warn)}
 .saga-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .state-badge{margin-left:auto;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--line)}
 .state-badge.pending{color:var(--warn);border-color:var(--warn)}
@@ -137,23 +217,22 @@ button{font:inherit;cursor:pointer;min-height:2rem}
 .state-badge.failed{color:var(--bad);border-color:var(--bad)}
 .progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 18px}
 .progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--teal));transition:width .6s ease}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:repeat(2,1fr)}}
 .step{border:1px solid var(--line);background:var(--panel-solid);border-radius:16px;padding:14px;opacity:.55;transition:.35s;position:relative}
-.step .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--bg2);margin-bottom:9px}
+.step .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:16px;font-weight:800;background:var(--bg2);margin-bottom:9px}
 .step b{font-size:13.5px;display:block;line-height:1.3}
 .step .svc{font-size:11px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.5px}
-.step .when{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px}
+.step .when{font-size:11.5px;color:var(--muted);margin-top:6px;min-height:15px;word-break:break-word}
 .step.active{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,185,241,.25);transform:translateY(-2px)}
-.step.active .ic{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;animation:bob 1s ease infinite alternate}
-@keyframes bob{to{transform:translateY(-3px)}}
+.step.active .ic{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
 .step.done{opacity:1;border-color:rgba(10,157,108,.5)}
 .step.done .ic{background:rgba(10,157,108,.15);color:var(--good)}
 .step.failed{opacity:1;border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.2)}
 .step.failed .ic{background:rgba(229,72,77,.14);color:var(--bad)}
 .step .tick{position:absolute;top:10px;right:12px;font-weight:800;color:var(--good);opacity:0;transition:.3s}
 .step.done .tick{opacity:1}.step.failed .tick{opacity:1;color:var(--bad)}
-/* ---------- tables & feeds ---------- */
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td{word-break:break-word}
@@ -165,21 +244,14 @@ tr.new-row td{animation:rowin .7s ease}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .dr{color:var(--bad);font-weight:700}.cr{color:var(--good);font-weight:700}
 .balanced{margin-top:12px;font-weight:800;font-size:13.5px;color:var(--good)}
+.empty{color:var(--muted);font-size:13.5px;line-height:1.6;padding:8px 2px}
 .feed{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;padding-right:2px}
 .tx{display:flex;gap:12px;align-items:center;background:var(--panel-solid);border:1px solid var(--line);border-radius:15px;padding:12px 14px;animation:rowin .6s ease}
-.tx .ic{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:16px;background:rgba(0,185,241,.15)}
+.tx .ic{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:800;background:rgba(0,185,241,.15);color:var(--blue)}
 .tx .meta{flex:1;min-width:0}.tx .meta b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .meta small{color:var(--muted);font-size:12px}
+.tx .meta small{color:var(--muted);font-size:12px;word-break:break-all}
 .tx .amt{font-weight:800;text-align:right}.tx .amt small{display:block;font-size:11px;font-weight:800}
 .pill-ok{color:var(--good)}.pill-bad{color:var(--bad)}.pill-wait{color:var(--warn)}
-/* ---------- services ---------- */
-.services{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media(max-width:900px){.services{grid-template-columns:repeat(2,1fr)}}
-.svc-card{background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;padding:15px}
-.svc-card .top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px}
-.svc-card p{margin:7px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
-.svc-card .lat{margin-top:9px;font-size:12px;font-weight:700;color:var(--blue)}
-/* ---------- log / chart / live ---------- */
 .log{background:var(--log-bg);color:var(--log-ink);border-radius:16px;padding:14px 16px;height:300px;overflow-y:auto;
   font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.75}
 .log .t{color:#5f87ad}
@@ -187,197 +259,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .log div{animation:rowin .5s ease;word-break:break-word}
 .legend{display:flex;gap:18px;font-size:13px;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
 .legend i{display:inline-block;width:22px;height:4px;border-radius:99px;vertical-align:middle;margin-right:7px}
-.live-panel{display:none}
-body.live .live-panel{display:block}
-.url-row{display:flex;gap:10px;flex-wrap:wrap}
-.url-row input{flex:1;min-width:220px;border:2px solid var(--line);background:var(--panel-solid);color:var(--ink);
-  border-radius:14px;padding:13px 15px;font:inherit;font-weight:600;outline:none;min-height:50px}
-.url-row input:focus{border-color:var(--cyan)}
-.connect-btn{border:0;border-radius:14px;padding:13px 22px;color:#fff;font-weight:800;min-height:50px;
-  background:linear-gradient(120deg,var(--navy),var(--blue),var(--cyan))}
-.connect-btn:disabled{opacity:.55;cursor:not-allowed}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:10px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.7}
-/* ---------- auth screen ---------- */
-body:not(.authed) .wrap{display:none}
-body.authed .auth-screen{display:none}
-[hidden]{display:none!important}
-.auth-screen{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1.08fr .92fr}
-.auth-brand{position:relative;overflow:hidden;color:#fff;padding:40px 48px;display:flex;flex-direction:column;
-  background:linear-gradient(150deg,#00193f,#002e6e 48%,#0077c8 85%,#00a8e8)}
-.auth-brand::after{content:"";position:absolute;right:-150px;bottom:-170px;width:440px;height:440px;border-radius:50%;
-  border:46px solid rgba(255,255,255,.10)}
-.auth-brand::before{content:"";position:absolute;left:-90px;top:-110px;width:320px;height:320px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
-.auth-brand .logo{position:relative;z-index:1}
-.auth-hero-row{position:relative;z-index:1;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 234px;
-  gap:36px;align-items:center;padding:28px 0}
-.auth-copy h1{font-size:clamp(34px,4.4vw,54px);letter-spacing:-1.4px;line-height:1.05;margin:0 0 16px}
-.auth-copy p{color:#cfe9ff;font-size:16.5px;line-height:1.65;margin:0;max-width:440px}
-.auth-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.auth-pills span{font-size:12.5px;font-weight:700;color:#e6f5ff;background:rgba(255,255,255,.13);
-  border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 13px}
-.auth-foot{position:relative;z-index:1;color:rgba(207,233,255,.75);font-size:12.5px;font-weight:600;letter-spacing:.3px;margin:0}
-.auth-video{position:relative;margin:0;width:234px;aspect-ratio:9/16;border-radius:32px;overflow:hidden;justify-self:end;
-  border:3px solid rgba(255,255,255,.35);background:linear-gradient(160deg,#002e6e,#0077c8 70%,#00b9f1);
-  box-shadow:0 34px 64px -18px rgba(0,10,35,.75)}
-.auth-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.auth-video .vid-tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,20,50,.55);color:#fff;
-  font-size:11px;font-weight:800;letter-spacing:.4px;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
-.sound-btn{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:2;white-space:nowrap;
-  display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.65);border-radius:999px;
-  background:rgba(0,20,50,.62);color:#fff;font-weight:800;font-size:13.5px;padding:11px 18px;min-height:44px;
-  backdrop-filter:blur(8px);box-shadow:0 10px 24px -8px rgba(0,0,0,.7);transition:.2s}
-.sound-btn:hover{background:rgba(0,45,100,.8)}
-.sound-btn[aria-pressed="true"]{background:linear-gradient(120deg,var(--blue),var(--cyan));border-color:rgba(255,255,255,.9)}
-.auth-video.no-video{display:none}
-.auth-side{display:flex;align-items:center;justify-content:center;padding:32px 24px}
-.auth-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:28px;
-  padding:34px 34px 28px;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
-.auth-head{display:flex;align-items:flex-start;gap:14px}
-.auth-head h2{margin:0;font-size:27px;letter-spacing:-.7px;flex:1}
-.auth-mode{display:flex;background:var(--panel-solid);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
-.auth-mode button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12.5px;
-  padding:8px 13px;border-radius:999px;min-height:34px;transition:.25s}
-.auth-mode button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
-.auth-card .sub{color:var(--muted);font-size:14px;margin:8px 0 24px;line-height:1.55}
-.provider-btn{width:100%;display:flex;align-items:center;gap:13px;border-radius:15px;padding:0 18px;min-height:56px;
-  font-size:15.5px;font-weight:700;margin-bottom:12px;transition:.18s;position:relative;text-align:left}
-.provider-btn svg{flex:none}
-.provider-btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(0,40,90,.45)}
-.provider-btn.google{background:#fff;color:#1f2937;border:1.5px solid #d7dee8}
-.provider-btn.github{background:#101828;color:#fff;border:1.5px solid #101828}
-.demo-badge{display:none;margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
-  background:rgba(232,147,12,.16);color:var(--warn);border:1px solid rgba(232,147,12,.45);border-radius:999px;padding:4px 9px}
-body.live .demo-badge{display:inline-block}
-.divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px;font-weight:700;margin:20px 0 18px}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.field{margin-bottom:13px}
-.field label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:6px;letter-spacing:.2px}
-.field .inwrap{position:relative}
-.field input{width:100%;border:2px solid var(--line);background:var(--panel-solid);color:var(--ink);border-radius:14px;
-  padding:14px 15px;font:inherit;font-weight:600;outline:none;min-height:54px}
-.field input:focus{border-color:var(--cyan)}
-.field .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;
-  color:var(--blue);font-weight:800;font-size:12.5px;padding:9px 10px;min-height:38px}
-.live-toggle{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin:2px 0 14px}
-.live-toggle button{border:0;background:transparent;color:var(--blue);font-weight:800;padding:6px 2px;min-height:36px}
-.auth-msg{font-size:13px;font-weight:700;margin:12px 0 0;min-height:18px;line-height:1.55}
-.auth-msg.err{color:var(--bad)} .auth-msg.ok{color:var(--good)} .auth-msg.wait{color:var(--warn)}
-.auth-progress{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
-.auth-progress i{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--teal));transition:width 1s linear}
-.auth-hint{font-size:12.5px;color:var(--muted);line-height:1.65;margin:16px 0 0;text-align:center}
-.spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;
-  border-radius:50%;vertical-align:-3px;margin-right:8px;animation:spin .8s linear infinite}
-.spinner.dark{border-color:rgba(0,60,120,.25);border-top-color:var(--blue)}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* check-your-inbox state */
-.inbox-icon{width:68px;height:68px;border-radius:50%;margin:6px auto 18px;display:grid;place-items:center;color:#fff;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 16px 32px -12px rgba(0,140,220,.7)}
-.auth-inbox{text-align:center}
-.auth-inbox h2{margin:0 0 8px;font-size:25px;letter-spacing:-.6px}
-.auth-inbox>p{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 20px}
-.mail-preview{text-align:left;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
-.mail-preview .from{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.mail-preview .subj{font-weight:800;font-size:15.5px;margin:4px 0 6px}
-.mail-preview p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 14px}
-.inbox-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.inbox-actions button{border:0;background:transparent;color:var(--blue);font-weight:800;padding:9px 12px;min-height:40px;border-radius:10px}
-.inbox-actions button:hover{background:rgba(0,150,220,.1)}
-/* provider account-picker modal */
-.modal-overlay{position:fixed;inset:0;z-index:50;background:rgba(2,18,40,.55);backdrop-filter:blur(6px);
-  display:grid;place-items:center;padding:18px}
-.modal-card{width:100%;max-width:390px;background:var(--panel-solid);color:var(--ink);border-radius:24px;
-  padding:30px 28px 22px;box-shadow:0 34px 70px -20px rgba(0,10,35,.65);text-align:center;animation:modalin .25s ease}
-@keyframes modalin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-.modal-logo{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
-  background:var(--bg);border:1px solid var(--line)}
-.modal-card h3{margin:0 0 4px;font-size:21px;letter-spacing:-.4px}
-.modal-card .to{color:var(--muted);font-size:13.5px;margin:0 0 20px}
-.account-row{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:transparent;
-  border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;min-height:64px;transition:.18s;color:var(--ink)}
-.account-row:hover{border-color:var(--cyan);background:rgba(0,150,220,.06)}
-.account-row .avatar{width:42px;height:42px;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));border:0;flex:none}
-.account-row b{display:block;font-size:15px}
-.account-row small{color:var(--muted);font-size:13px}
-.modal-note{font-size:12.5px;color:var(--muted);line-height:1.6;margin:16px 0 4px}
-.modal-cancel{border:0;background:transparent;color:var(--blue);font-weight:800;padding:10px 16px;min-height:42px;border-radius:10px}
-.modal-connecting{padding:22px 0 12px;font-weight:700;color:var(--muted);font-size:14.5px}
-@media(max-width:980px){
-  .auth-screen{grid-template-columns:1fr}
-  .auth-brand{padding:28px 24px 30px}
-  .auth-hero-row{grid-template-columns:minmax(0,1fr) 196px;gap:24px;padding:22px 0 6px}
-  .auth-video{width:196px}
-  .auth-foot{display:none}
-  .auth-side{padding:20px 14px 36px;align-items:flex-start}
-}
-@media(max-width:600px){
-  .auth-hero-row{grid-template-columns:1fr;gap:20px;text-align:center}
-  .auth-copy p{margin:0 auto}
-  .auth-pills{justify-content:center}
-  .auth-video{justify-self:center;width:min(196px,62vw)}
-  .auth-card{padding:26px 20px 22px}
-  .auth-head{flex-wrap:wrap}
-}
-/* unified theme: one gradient + glass across brand, video and sign-in card */
-.auth-screen{position:relative;overflow:hidden;color:#fff;
-  background:linear-gradient(150deg,#00193f,#002e6e 42%,#0077c8 78%,#00a8e8)}
-.auth-screen::before{content:"";position:absolute;left:-90px;top:-110px;width:340px;height:340px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none}
-.auth-screen::after{content:"";position:absolute;right:-160px;bottom:-190px;width:480px;height:480px;border-radius:50%;
-  border:48px solid rgba(255,255,255,.10);pointer-events:none}
-.auth-brand{background:transparent;overflow:visible;z-index:1}
-.auth-brand::before,.auth-brand::after{display:none}
-.auth-side{position:relative;z-index:1}
-.auth-video{border:2px solid rgba(255,255,255,.34);border-radius:32px;
-  box-shadow:0 34px 64px -18px rgba(0,10,35,.65)}
-.auth-card{background:rgba(3,30,68,.52);border:2px solid rgba(255,255,255,.34);border-radius:32px;
-  box-shadow:0 34px 64px -18px rgba(0,10,35,.65);backdrop-filter:blur(18px);color:#fff}
-.auth-card .sub{color:#c4e2f8}
-.auth-mode{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
-.auth-mode button{color:#c4e2f8}
-.auth-mode button.on{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
-.provider-btn.google{border-color:rgba(255,255,255,.55)}
-.provider-btn.github{background:rgba(4,16,34,.88);border-color:rgba(255,255,255,.34)}
-.divider{color:#a9d2f2}
-.divider::before,.divider::after{background:rgba(255,255,255,.28)}
-.auth-card .field label{color:#c4e2f8}
-.auth-card .field input{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.30);color:#fff}
-.auth-card .field input::placeholder{color:rgba(207,233,255,.55)}
-.auth-card .field input:focus{border-color:var(--cyan);background:rgba(255,255,255,.14)}
-.auth-card .field .eye{color:#7fd8ff}
-.live-toggle{color:#c4e2f8}
-.live-toggle button{color:#7fd8ff}
-.auth-msg.err{color:#ffa3a8}.auth-msg.ok{color:#5eeaa8}.auth-msg.wait{color:#ffd166}
-.auth-progress{background:rgba(255,255,255,.20)}
-.auth-hint{color:rgba(207,233,255,.82)}
-.auth-inbox>p{color:#c4e2f8}
-.mail-preview{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.28)}
-.mail-preview .from{color:#a9d2f2}
-.mail-preview p{color:#c4e2f8}
-.inbox-actions button{color:#7fd8ff}
-.inbox-actions button:hover{background:rgba(255,255,255,.12)}
-.modal-card{background:rgba(4,34,76,.92);border:2px solid rgba(255,255,255,.34);border-radius:32px;
-  box-shadow:0 34px 64px -18px rgba(0,10,35,.65);backdrop-filter:blur(18px);color:#fff}
-.modal-logo{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
-.modal-card .to{color:#c4e2f8}
-.account-row{border-color:rgba(255,255,255,.30);color:#fff}
-.account-row:hover{border-color:var(--cyan);background:rgba(255,255,255,.10)}
-.account-row small{color:#c4e2f8}
-.modal-note{color:rgba(207,233,255,.82)}
-.modal-cancel{color:#7fd8ff}
-.modal-connecting{color:#c4e2f8}
-.spinner.dark{border-color:rgba(255,255,255,.30);border-top-color:#7fd8ff}
-.demo-badge{background:rgba(255,209,102,.16);color:#ffd166;border-color:rgba(255,209,102,.5)}
-/* ---------- user chip / session ---------- */
-.user-chip{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
-  border-radius:999px;padding:5px 14px 5px 5px;backdrop-filter:blur(12px);font-weight:700;font-size:13px;max-width:100%}
-.user-chip .avatar{width:32px;height:32px;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));border:0}
-.user-chip .em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
-.ttl-pill{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600}
-.ttl-pill.low{color:var(--warn);border-color:var(--warn)}
-.logout-btn{border:1px solid var(--line);background:var(--panel);color:var(--bad);font-weight:800;border-radius:999px;
-  padding:9px 16px;min-height:38px;backdrop-filter:blur(12px)}
 .session-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
 @media(max-width:900px){.session-grid{grid-template-columns:1fr}}
 .claims{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -391,7 +274,9 @@ body.live .demo-badge{display:inline-block}
   font-size:11.5px;line-height:1.65;word-break:break-all;margin-top:10px}
 .token-box .k{color:#54c8ff}
 .session-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.session-actions .connect-btn{flex:1;min-width:160px}
+.session-actions .connect-btn{flex:1;min-width:160px;border:0;border-radius:14px;padding:13px 22px;color:#fff;font-weight:800;min-height:50px;
+  background:linear-gradient(120deg,var(--navy),var(--blue),var(--cyan))}
+.session-actions .connect-btn:disabled{opacity:.55;cursor:not-allowed}
 .session-actions .ghost-btn{flex:1;min-width:160px;width:auto;margin-top:0}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -399,261 +284,206 @@ body.live .demo-badge{display:inline-block}
 </style>
 </head>
 <body>
+
 <div class="auth-screen" id="authScreen">
   <section class="auth-brand">
-    <div class="logo"><span class="mark">$</span>Pay<em style="color:#7fd8ff">Flow</em></div>
+    <div class="logo"><span class="mark">$</span>Pay<em>Flow</em></div>
     <div class="auth-hero-row">
       <div class="auth-copy">
         <h1>Move money.<br>Skip the password.</h1>
-        <p>Sign in with Google, GitHub, or a login link sent to your email — then watch a real transfer saga run across your payments microservices.</p>
-        <div class="auth-pills">
-          <span>EdDSA JWT · 15-min TTL</span>
-          <span>Rotating refresh tokens</span>
-          <span>Ownership checks</span>
-        </div>
+        <p>Sign in with your personal Google or GitHub account — or use email and password — then open your wallet and send a real transfer.</p>
       </div>
       <figure class="auth-video" id="authVideoWrap">
         <span class="vid-tag">▶ PayFlow intro</span>
         <video id="authVideo" autoplay muted loop playsinline preload="metadata" aria-label="PayFlow intro video">
           <source src="https://cdn.jsdelivr.net/gh/vishalgupta-28/payments-backend@main/frontend/payflow-intro.mp4" type="video/mp4">
-          <source src="https://cdn.jsdelivr.net/gh/vishalgupta-28/payments-backend@main/frontend/payflow-intro.mp4" type="video/mp4">
         </video>
         <button type="button" class="sound-btn" id="soundBtn" aria-pressed="false" aria-label="Turn video sound on">🔇 Sound off</button>
       </figure>
     </div>
-    <p class="auth-foot">Gateway · Auth · Wallet · Transfer · Notification · Webhook</p>
   </section>
+
   <section class="auth-side">
     <div class="auth-card">
-      <div id="authMain">
-        <div class="auth-head">
-          <h2 id="authTitle">Sign in</h2>
-          <div class="auth-mode" role="group" aria-label="Demo or live backend">
-            <button type="button" id="authModeDemo" class="on" aria-pressed="true">Demo</button>
-            <button type="button" id="authModeLive" aria-pressed="false">Live backend</button>
+      <h2 id="authTitle">Sign in</h2>
+      <p class="sub">Continue to your PayFlow dashboard.</p>
+
+      <a class="provider-btn google" id="googleBtn" href="https://payments-backend-5jg0.onrender.com/v1/auth/google"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.47-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a7.2 7.2 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Continue with Google</span></a>
+      <a class="provider-btn github" id="githubBtn" href="https://payments-backend-5jg0.onrender.com/v1/auth/github"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>Continue with GitHub</span></a>
+
+      <div class="divider">or with email</div>
+
+      <form id="authForm" novalidate>
+        <div class="field">
+          <label for="authEmail">Email address</label>
+          <div class="inwrap"><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <div class="inwrap">
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
+            <button type="button" class="eye" id="eyeBtn" aria-label="Show or hide password">Show</button>
           </div>
         </div>
-        <p class="sub" id="authSub">Choose how you want to continue to your dashboard.</p>
-        <button type="button" class="provider-btn google" id="googleBtn"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.47-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a7.2 7.2 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Continue with Google</span><span class="demo-badge">Demo only</span></button>
-        <button type="button" class="provider-btn github" id="githubBtn"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>Continue with GitHub</span><span class="demo-badge">Demo only</span></button>
-        <div class="divider" id="authDivider">or with email</div>
-        <form id="authForm" novalidate>
-          <div class="field">
-            <label for="authEmail">Email address</label>
-            <div class="inwrap"><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-          </div>
-          <div id="liveFields" hidden>
-            <div class="field">
-              <label for="authPassword">Password</label>
-              <div class="inwrap">
-                <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
-                <button type="button" class="eye" id="eyeBtn" aria-label="Show or hide password">Show</button>
-              </div>
-            </div>
-            <div class="field" id="confirmField" hidden>
-              <label for="authConfirm">Confirm password</label>
-              <div class="inwrap"><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password"></div>
-            </div>
-            <div class="field">
-              <label for="authGateway">Backend gateway URL</label>
-              <div class="inwrap"><input id="authGateway" type="url" inputmode="url" value="https://payments-backend-5jg0.onrender.com"></div>
-            </div>
-            <div class="live-toggle"><span id="liveToggleText">New here?</span><button type="button" id="liveToggleBtn">Create an account</button></div>
-          </div>
-          <button class="pay-btn" id="authSubmit" type="submit">Send login link</button>
-        </form>
-        <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
-        <div class="auth-progress" id="authProgress" hidden aria-hidden="true"><i id="authProgressBar"></i></div>
-        <p class="auth-hint" id="authHint"></p>
-      </div>
-      <div class="auth-inbox" id="authInbox" hidden>
-        <div class="inbox-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></div>
-        <h2>Check your inbox</h2>
-        <p id="inboxText"></p>
-        <div class="mail-preview">
-          <div class="from">From · PayFlow</div>
-          <div class="subj">Your PayFlow login link</div>
-          <p>Tap the button below to sign in and open your dashboard. This link is just for you — don't share it.</p>
-          <button type="button" class="pay-btn" id="openMagicBtn">Open login link →</button>
+        <div class="field" id="confirmField" hidden>
+          <label for="authConfirm">Confirm password</label>
+          <div class="inwrap"><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password"></div>
         </div>
-        <div class="auth-msg" id="inboxMsg" role="status" aria-live="polite"></div>
-        <div class="inbox-actions">
-          <button type="button" id="resendBtn">Resend link</button>
-          <button type="button" id="inboxBackBtn">Use a different email</button>
-        </div>
-      </div>
+        <div class="auth-toggle"><span id="authToggleText">New here?</span><button type="button" id="authToggleBtn">Create an account</button></div>
+        <button class="pay-btn" id="authSubmit" type="submit">Log in</button>
+      </form>
+
+      <div class="auth-msg" id="authMsg" role="status" aria-live="polite"></div>
+      <div class="auth-progress" id="authProgress" hidden aria-hidden="true"><i id="authProgressBar"></i></div>
+      <p class="auth-hint">First sign-in can take a minute while the backend wakes up — please keep this page open.</p>
     </div>
   </section>
-  <div class="modal-overlay" id="providerModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-logo" id="modalLogo"></div>
-      <h3 id="modalTitle">Choose an account</h3>
-      <p class="to" id="modalTo">to continue to PayFlow</p>
-      <div id="modalPicker">
-        <button type="button" class="account-row" id="accountRow">
-          <span class="avatar" id="accountAvatar">A</span>
-          <span><b id="accountName">Alex Demo</b><small id="accountDetail"></small></span>
-        </button>
-        <p class="modal-note" id="modalNote"></p>
-        <button type="button" class="modal-cancel" id="modalCancel">Cancel</button>
-      </div>
-      <div class="modal-connecting" id="modalConnecting" hidden><span class="spinner dark"></span><span id="connectingText"></span></div>
-    </div>
-  </div>
 </div>
+
 <div class="wrap" id="appWrap">
   <div class="topbar">
     <div class="logo"><span class="mark">$</span>Pay<em>Flow</em></div>
     <div class="spacer"></div>
-    <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">Demo engine running</span></div>
-    <div class="user-chip" id="userChip"><span class="avatar" id="chipAvatar">?</span><span class="em" id="chipEmail">not signed in</span></div>
+    <div class="status-pill"><span class="dot warn" id="statusDot"></span><span id="statusText">Connecting…</span></div>
+    <div class="user-chip"><span class="avatar" id="chipAvatar">?</span><span id="chipEmail">not signed in</span></div>
     <div class="status-pill ttl-pill" id="ttlPill" title="JWT access-token time to live">JWT TTL —</div>
     <button class="logout-btn" id="logoutBtn">Log out</button>
-    <div class="mode-toggle" role="group" aria-label="Mode">
-      <button id="modeDemo" class="on" aria-pressed="true">Demo</button>
-      <button id="modeLive" aria-pressed="false">Live backend</button>
-    </div>
   </div>
+
   <section class="hero">
     <h1>Money moves. Watch every step of it.</h1>
-    <p>A realtime window into your payments microservices — gateway, auth, wallet holds, the transfer saga, double-entry ledger, notifications and webhooks, as each payment flows through.</p>
-    <span class="mode-note" id="modeNote">● Demo mode — simulated in your browser, no real money, no backend needed</span>
+    <p>Your wallet, your transfers, and the saga behind each payment — read live from your payments backend.</p>
     <div class="stats">
-      <div class="stat"><b id="statVolume">$65.00</b><span>Total moved</span></div>
-      <div class="stat"><b id="statCount">1</b><span>Transfers done</span></div>
+      <div class="stat"><b id="statBalance">$0.00</b><span>Wallet balance</span></div>
+      <div class="stat"><b id="statVolume">$0.00</b><span>Sent this session</span></div>
+      <div class="stat"><b id="statCount">0</b><span>Transfers completed</span></div>
       <div class="stat"><b id="statSaga">—</b><span>Last saga time</span></div>
-      <div class="stat"><b id="statLedger">Balanced ✓</b><span>Ledger check</span></div>
     </div>
   </section>
+
   <section class="card" style="margin-top:16px" aria-label="Session and JWT">
-    <h2>🎟️ Your session — JWT &amp; authorization</h2>
-    <p class="sub" id="sessionSub">Decoded live from your access token. When the TTL runs out, PayFlow rotates your refresh token automatically — watch it happen, or force it now.</p>
+    <h2>Your session</h2>
+    <p class="sub" id="sessionSub">Decoded from the JWT your backend issued. When the TTL runs out, PayFlow rotates your refresh token automatically.</p>
     <div class="session-grid">
       <div>
         <div class="claims">
           <div class="claim"><small>Signed in as</small><b id="clEmail">—</b></div>
+          <div class="claim"><small>Signed in with</small><b id="clProvider">—</b></div>
           <div class="claim"><small>Subject (sub)</small><b class="mono" id="clSub">—</b></div>
           <div class="claim"><small>Algorithm</small><b id="clAlg">—</b></div>
           <div class="claim"><small>Issued (iat)</small><b id="clIat">—</b></div>
           <div class="claim"><small>Expires (exp)</small><b id="clExp">—</b></div>
-          <div class="claim"><small>Backend</small><b class="mono" id="clBackend">—</b></div>
         </div>
         <div style="margin-top:14px;font-weight:800;font-size:13.5px">Access-token TTL · <span class="mono" id="ttlText">—</span> remaining</div>
         <div class="ttl-bar"><i id="ttlBar" style="width:100%"></i></div>
-        <div class="hint" style="margin-top:2px">Short TTL = a leaked token dies fast. The long-lived refresh token (stored hashed server-side) quietly mints a fresh pair.</div>
+        <div class="hint" style="margin-top:2px">A short TTL means a leaked token dies fast. The refresh token quietly mints a fresh pair.</div>
       </div>
       <div>
         <div class="token-box"><span class="k">access_token</span> <span id="tokAccess">—</span></div>
         <div class="token-box"><span class="k">refresh_token</span> <span id="tokRefresh">—</span></div>
         <div class="session-actions">
-          <button class="connect-btn" id="refreshBtn">🔁 Refresh / rotate tokens</button>
+          <button class="connect-btn" id="refreshBtn">Refresh / rotate tokens</button>
           <button class="ghost-btn" id="logoutBtn2">Log out (revoke refresh)</button>
         </div>
       </div>
     </div>
-    <div id="payeeRow" style="display:none;margin-top:16px">
-      <p class="sub" style="margin-bottom:8px">Payee: <b id="payeeLabel">Bob (auto-created demo payee)</b>. To pay a real person, paste their wallet ID — the transfer goes to them, and their balance stays private (ownership checks).</p>
-      <div class="url-row">
-        <input id="payeeWallet" type="text" placeholder="Payee wallet ID (leave empty for Bob)" aria-label="Payee wallet ID">
-        <button class="connect-btn" id="payeeBtn">Use this payee</button>
-        <button class="ghost-btn" id="payeeReset" style="width:auto;margin-top:0">Back to Bob</button>
-      </div>
-    </div>
   </section>
+
   <div class="grid">
-    <section class="card span4" aria-label="Alice wallet">
-      <div class="wallet" id="wallet-alice">
-        <div class="flash"></div><div class="delta" id="delta-alice"></div>
-        <div class="who"><div class="avatar" id="avatar-alice">A</div><div><b id="name-alice">Alice</b><small id="sub-alice">USD wallet · you</small></div></div>
-        <div class="bal" id="bal-alice">$35.00</div>
-        <div class="held" id="held-alice"></div>
-        <div class="wid mono" id="wid-alice">wallet · demo-alice-001</div>
-        <button class="deposit-btn" data-deposit="alice">＋ Deposit $50</button>
+    <section class="card span4" aria-label="Your wallet">
+      <div class="wallet" id="wallet-me">
+        <div class="flash"></div><div class="delta" id="delta-me"></div>
+        <div class="who"><div class="avatar" id="avatar-me">?</div><div><b id="name-me">You</b><small>USD wallet · you</small></div></div>
+        <div class="bal" id="bal-me">$0.00</div>
+        <div class="held" id="held-me"></div>
+        <div class="wid mono" id="wid-me">wallet · —</div>
+        <button class="deposit-btn" id="depositBtn">＋ Deposit $50</button>
       </div>
     </section>
+
     <section class="card span4" aria-label="Send money">
-      <h2>💸 Send money</h2>
-      <p class="sub">One tap runs the full saga. Amounts go to the API in minor units (1500 = $15.00).</p>
+      <h2>Send money</h2>
+      <p class="sub">Paste the receiver's wallet ID, enter an amount, and run the real transfer saga.</p>
+      <div class="payee-row">
+        <input id="payeeWallet" type="text" placeholder="Receiver wallet ID" aria-label="Receiver wallet ID">
+        <button type="button" id="payeeBtn">Set payee</button>
+      </div>
       <div class="direction">
-        <div class="dir-box"><span id="fromName">Alice</span><small>from</small></div>
-        <button class="swap-btn" id="swapBtn" aria-label="Swap direction">⇄</button>
-        <div class="dir-box"><span id="toName">Bob</span><small>to</small></div>
+        <div class="dir-box"><span id="fromName">You</span><small>from</small></div>
+        <span class="dir-arrow" aria-hidden="true">→</span>
+        <div class="dir-box"><span id="toName">Payee</span><small>to</small></div>
       </div>
       <div class="amount-row"><span>$</span><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="15.00" aria-label="Amount in dollars"></div>
       <div class="chips">
         <button class="chip" data-amt="5">$5</button>
         <button class="chip" data-amt="15">$15</button>
         <button class="chip" data-amt="25">$25</button>
-        <button class="chip" data-amt="100">$100 · overdraft test</button>
-        <button class="chip" id="failToggle" aria-pressed="false" title="Demo only: make capture fail so the saga compensates">⚠ Force capture failure</button>
+        <button class="chip" data-amt="100">$100</button>
       </div>
       <div class="idem"><span>Idempotency-Key</span><code id="idemKey" class="mono"></code><button id="idemNew" title="Generate a new key">↻ new</button></div>
       <button class="pay-btn" id="payBtn">Pay now →</button>
       <button class="ghost-btn" id="retryBtn" disabled>↩ Retry with same key (dedupe test)</button>
       <div class="form-msg" id="formMsg" role="status"></div>
     </section>
-    <section class="card span4" aria-label="Bob wallet">
-      <div class="wallet bob" id="wallet-bob">
-        <div class="flash"></div><div class="delta" id="delta-bob"></div>
-        <div class="who"><div class="avatar" id="avatar-bob">B</div><div><b id="name-bob">Bob</b><small id="sub-bob">USD wallet · payee</small></div></div>
-        <div class="bal" id="bal-bob">$15.00</div>
-        <div class="held" id="held-bob"></div>
-        <div class="wid mono" id="wid-bob">wallet · demo-bob-001</div>
-        <button class="deposit-btn" data-deposit="bob">＋ Deposit $50</button>
+
+    <section class="card span4" aria-label="Payee wallet">
+      <div class="wallet payee" id="wallet-payee">
+        <div class="flash"></div><div class="delta" id="delta-payee"></div>
+        <div class="who"><div class="avatar">P</div><div><b>Payee</b><small>USD wallet · receiver</small></div></div>
+        <div class="bal">—</div>
+        <div class="held" id="held-payee">Balance stays private</div>
+        <div class="wid mono" id="wid-payee">No payee set yet</div>
       </div>
     </section>
+
     <section class="card span12" aria-label="Saga visualizer">
       <div class="saga-head">
         <div>
-          <h2>🔀 Transfer saga — live</h2>
-          <p class="sub" style="margin:0">Each step lights up as it happens in the backend. State machine: <span class="mono">pending → funds_held → completed</span> (or <span class="mono">failed</span> with compensation).</p>
+          <h2>Transfer saga — live</h2>
+          <p class="sub" style="margin:0">Each step lights up from the backend's own responses. State machine: <span class="mono">pending → funds_held → completed</span> (or <span class="mono">failed</span>).</p>
         </div>
         <span class="state-badge" id="stateBadge">idle</span>
       </div>
       <div class="progress"><i id="sagaProgress"></i></div>
       <div class="steps" id="steps"></div>
     </section>
+
     <section class="card span7" aria-label="Ledger">
-      <h2>📒 Double-entry ledger</h2>
-      <p class="sub" id="ledgerSub">Every movement is two balanced entries. Holds park money in a Holds account; capture releases it to the receiver. Debits must always equal credits.</p>
+      <h2>Double-entry ledger</h2>
+      <p class="sub">Entries derived from your real deposits and transfers this session — every movement is two balanced entries, debits equal credits.</p>
       <div class="tbl-wrap"><table>
         <thead><tr><th>Time</th><th>Account</th><th class="num">Debit</th><th class="num">Credit</th><th>Ref</th></tr></thead>
         <tbody id="ledgerBody"></tbody>
       </table></div>
       <div class="balanced" id="ledgerCheck"></div>
     </section>
+
     <section class="card span5" aria-label="Balance chart">
-      <h2>📈 Balances over time</h2>
-      <p class="sub">Derived from the ledger, updated after every event.</p>
-      <div class="legend">
-        <span><i style="background:#0077c8"></i>Alice <span id="legAlice"></span></span>
-        <span><i style="background:#00b894"></i>Bob <span id="legBob"></span></span>
-      </div>
-      <svg id="chart" viewBox="0 0 520 220" width="100%" height="220" role="img" aria-label="Line chart of Alice and Bob balances"></svg>
+      <h2>Your balance</h2>
+      <p class="sub">Read back from the API after every deposit and transfer.</p>
+      <div class="legend"><span><i style="background:#0077c8"></i>Balance <span id="legBalance"></span></span></div>
+      <svg id="chart" viewBox="0 0 520 220" width="100%" height="220" role="img" aria-label="Line chart of your wallet balance"></svg>
     </section>
+
     <section class="card span5" aria-label="History">
-      <h2>🧾 Transaction history</h2>
-      <p class="sub">Newest first, streamed in as transfers settle.</p>
+      <h2>Transaction history</h2>
+      <p class="sub">Your deposits and transfers this session, newest first.</p>
       <div class="feed" id="history"></div>
     </section>
+
     <section class="card span7" aria-label="Event log">
-      <h2>📡 Event log</h2>
-      <p class="sub">The realtime stream behind the UI — API calls, saga events, outbox, webhooks.</p>
+      <h2>Event log</h2>
+      <p class="sub">The real API calls behind this page, as they happen.</p>
       <div class="log" id="log" aria-live="polite"></div>
     </section>
-    <section class="card span12" aria-label="Services">
-      <h2>🧩 Microservices</h2>
-      <p class="sub" id="svcSub">Six Go services behind the gateway, talking over gRPC with mTLS, PostgreSQL per service, Redis and NATS JetStream for events.</p>
-      <div class="services" id="services"></div>
-    </section>
   </div>
-  <footer>
-    PayFlow frontend for the payments-backend microservices project · API: <span class="mono">POST /v1/auth/register · /v1/auth/login · /v1/auth/refresh · /v1/auth/logout · GET /v1/auth/me · /v1/wallets · /v1/wallets/{id}/deposits · /v1/transfers</span> (202 + poll) · amounts in minor units<br>
-    Demo data is simulated in-browser and clearly labelled; Live mode talks to the gateway URL you provide.
-  </footer>
+
+  <footer>PayFlow · connected to your payments backend on Render</footer>
 </div>
+
 <script>
 "use strict";
+var API_BASE = "https://payments-backend-5jg0.onrender.com";
 var $ = function(id){ return document.getElementById(id); };
 var fmt = function(minor){ return "$" + (minor/100).toFixed(2); };
 var nowT = function(){ return new Date().toLocaleTimeString("en-GB"); };
@@ -666,41 +496,31 @@ var uuid = function(){
 };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
-/* ---------------- state ---------------- */
+
+/* ---------------- state (real backend only) ---------------- */
 var S = {
-  mode: "demo",            // "demo" | "live"
   busy: false,
-  from: "alice", to: "bob",
-  forceFail: false,
   idemKey: uuid(),
-  lastTransfer: null,      // {id, key, from, to, amount, state}
-  volume: 6500, count: 1,
-  users: {
-    alice: { name:"Alice", balance:3500, held:0, walletId:"demo-alice-001", token:null, email:null },
-    bob:   { name:"Bob",   balance:1500, held:0, walletId:"demo-bob-001",   token:null, email:null }
-  },
-  ledger: [],              // {time, account, debit, credit, ref}
-  historyPts: [ {alice:0,bob:0}, {alice:5000,bob:0}, {alice:3500,bob:1500} ],
-  live: { base:"", connected:false }
+  lastTransfer: null,
+  volume: 0, count: 0,
+  me:    { name:"You", balance:0, walletId:"" },
+  payee: { walletId:"" },
+  ledger: [],
+  pts: []
 };
+var AUTH = { tab:"login", provider:null, email:null, name:null, userId:null,
+             accessToken:null, refreshToken:null, issuedAt:0, expiresAt:0, ttlTotal:900, refreshing:false };
+var authInFlight = false;
+
 var STEPS = [
-  { icon:"🌐", title:"Gateway receives request", svc:"gateway",      detail:"rate limit · timeout · routing" },
-  { icon:"🔐", title:"JWT verified",             svc:"auth",         detail:"Bearer token · ownership check" },
-  { icon:"🧾", title:"Transfer created",         svc:"transfer",     detail:"state = pending · 202 Accepted" },
-  { icon:"🔒", title:"Hold placed on wallet",    svc:"wallet",       detail:"state = funds_held · ledger Dr/Cr" },
-  { icon:"💱", title:"Capture & credit receiver",svc:"wallet",       detail:"hold released to receiver" },
-  { icon:"📒", title:"Ledger entries posted",    svc:"wallet",       detail:"double-entry · debits = credits" },
-  { icon:"✉️", title:"Notification sent",        svc:"notification", detail:"outbox → NATS → email" },
-  { icon:"🪝", title:"Webhook delivered",        svc:"webhook",      detail:"transfer.completed.v1 · signed" }
+  { title:"Gateway receives request", svc:"gateway",  detail:"POST /v1/transfers" },
+  { title:"JWT verified",             svc:"auth",     detail:"Bearer token accepted" },
+  { title:"Transfer created",         svc:"transfer", detail:"state = pending" },
+  { title:"Hold placed on wallet",    svc:"wallet",   detail:"state = funds_held" },
+  { title:"Capture & credit receiver",svc:"wallet",   detail:"state = completed" },
+  { title:"Balance refreshed",        svc:"wallet",   detail:"read back from the API" }
 ];
-var SERVICES = [
-  { name:"Gateway",      icon:"🌐", desc:"Public REST API, JWT check, rate limiting, request routing.", lat:12 },
-  { name:"Auth",         icon:"🔐", desc:"Register/login, rotating refresh tokens, theft detection.",   lat:18 },
-  { name:"Wallet",       icon:"👛", desc:"Holds, captures and the double-entry ledger. Source of truth for money.", lat:24 },
-  { name:"Transfer",     icon:"🔀", desc:"Runs the payment saga with retries, backoff and compensation.", lat:21 },
-  { name:"Notification", icon:"✉️", desc:"Consumes outbox events from NATS, sends email receipts.",    lat:31 },
-  { name:"Webhook",      icon:"🪝", desc:"Signed event deliveries to merchant endpoints, with retries.", lat:27 }
-];
+
 /* ---------------- log ---------------- */
 function log(msg, cls){
   var el = document.createElement("div");
@@ -709,9 +529,11 @@ function log(msg, cls){
   while (box.children.length > 220) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
 }
+
 /* ---------------- rendering ---------------- */
-function animateBalance(who, fromMinor, toMinor){
-  var el = $("bal-" + who), start = performance.now(), dur = 700;
+var shownBal = 0;
+function animateBalance(fromMinor, toMinor){
+  var el = $("bal-me"), start = performance.now(), dur = 700;
   function frame(t){
     var p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
     el.textContent = fmt(Math.round(fromMinor + (toMinor - fromMinor) * e));
@@ -719,39 +541,40 @@ function animateBalance(who, fromMinor, toMinor){
   }
   requestAnimationFrame(frame);
 }
-var shownBal = { alice:3500, bob:1500 };
-function renderWallets(flashWho, deltaMinor){
-  ["alice","bob"].forEach(function(w){
-    var u = S.users[w];
-    if (u.external){ shownBal[w] = u.balance; }
-    else if (shownBal[w] !== u.balance){ animateBalance(w, shownBal[w], u.balance); shownBal[w] = u.balance; }
-    else $("bal-" + w).textContent = fmt(u.balance);
-    if (u.external){ $("bal-" + w).textContent = "—"; $("held-" + w).textContent = "Balance private · ownership checks"; }
-    else $("held-" + w).textContent = u.held > 0
-      ? "🔒 " + fmt(u.held) + " on hold · available " + fmt(u.balance - u.held)
-      : "Available " + fmt(u.balance);
-    $("wid-" + w).textContent = "wallet · " + u.walletId;
-  });
-  if (flashWho){
-    var card = $("wallet-" + flashWho);
+function renderWallets(flash, deltaMinor){
+  if (shownBal !== S.me.balance){ animateBalance(shownBal, S.me.balance); shownBal = S.me.balance; }
+  else $("bal-me").textContent = fmt(S.me.balance);
+  $("held-me").textContent = "Available " + fmt(S.me.balance);
+  $("wid-me").textContent = "wallet · " + (S.me.walletId || "—");
+  $("name-me").textContent = S.me.name;
+  $("avatar-me").textContent = S.me.name.charAt(0).toUpperCase();
+  $("fromName").textContent = S.me.name;
+  $("wid-payee").textContent = S.payee.walletId ? "wallet · " + S.payee.walletId : "No payee set yet";
+  $("held-payee").textContent = S.payee.walletId ? "Balance stays private" : "Paste a wallet ID in Send money";
+  if (flash){
+    var card = $("wallet-" + flash);
     card.classList.remove("flash-on"); void card.offsetWidth; card.classList.add("flash-on");
     if (deltaMinor){
-      var d = $("delta-" + flashWho);
+      var d = $("delta-" + flash);
       d.textContent = (deltaMinor > 0 ? "+" : "−") + fmt(Math.abs(deltaMinor));
       d.classList.remove("show"); void d.offsetWidth; d.classList.add("show");
     }
   }
-  $("legAlice").textContent = fmt(S.users.alice.balance);
-  $("legBob").textContent = fmt(S.users.bob.balance);
+  $("legBalance").textContent = fmt(S.me.balance);
+  $("statBalance").textContent = fmt(S.me.balance);
   $("statVolume").textContent = fmt(S.volume);
   $("statCount").textContent = S.count;
   drawChart();
 }
 function renderLedger(newCount){
   var tb = $("ledgerBody"); tb.innerHTML = "";
+  if (!S.ledger.length){
+    tb.innerHTML = '<tr><td colspan="5" class="empty">No entries yet — your deposits and transfers will appear here.</td></tr>';
+    $("ledgerCheck").textContent = "";
+    return;
+  }
   var dr = 0, cr = 0;
   S.ledger.slice(-14).forEach(function(e, i, arr){
-    dr += 0; // totals computed over full ledger below
     var tr = document.createElement("tr");
     if (newCount && i >= arr.length - newCount) tr.className = "new-row";
     tr.innerHTML = "<td class='mono'>" + e.time + "</td><td>" + esc(e.account) + "</td>" +
@@ -766,13 +589,17 @@ function renderLedger(newCount){
     ? "✓ Balanced — total debits " + fmt(dr) + " = total credits " + fmt(cr)
     : "✗ OUT OF BALANCE — debits " + fmt(dr) + " vs credits " + fmt(cr);
   $("ledgerCheck").style.color = ok ? "var(--good)" : "var(--bad)";
-  $("statLedger").textContent = ok ? "Balanced ✓" : "Broken ✗";
 }
 function addLedger(entries){
   entries.forEach(function(e){ e.time = nowT(); S.ledger.push(e); });
   renderLedger(entries.length);
 }
+function renderHistoryEmpty(){
+  $("history").innerHTML = '<div class="empty">Nothing yet — make a deposit or send a transfer and it will show up here.</div>';
+}
 function addHistory(icon, title, sub, amountMinor, stateLabel, stateCls){
+  var empty = $("history").querySelector(".empty");
+  if (empty) empty.remove();
   var div = document.createElement("div"); div.className = "tx";
   div.innerHTML = '<div class="ic">' + icon + '</div><div class="meta"><b>' + esc(title) + "</b><small>" +
     esc(sub) + '</small></div><div class="amt">' + fmt(amountMinor) +
@@ -781,12 +608,13 @@ function addHistory(icon, title, sub, amountMinor, stateLabel, stateCls){
   while (feed.children.length > 30) feed.removeChild(feed.lastChild);
 }
 function drawChart(){
-  var pts = S.historyPts.slice(-24);
+  var pts = S.pts.slice(-24);
+  if (pts.length === 1) pts = [pts[0], pts[0]];
   var max = 1000;
-  pts.forEach(function(p){ max = Math.max(max, p.alice, p.bob); });
+  pts.forEach(function(p){ max = Math.max(max, p); });
   max = Math.ceil(max * 1.15 / 1000) * 1000;
   var W = 520, H = 220, padL = 46, padB = 22, padT = 12;
-  function X(i){ return padL + (pts.length === 1 ? 0 : i * (W - padL - 14) / (pts.length - 1)); }
+  function X(i){ return padL + (pts.length <= 1 ? 0 : i * (W - padL - 14) / (pts.length - 1)); }
   function Y(v){ return padT + (1 - v / max) * (H - padT - padB); }
   var s = "";
   for (var g = 0; g <= 4; g++){
@@ -794,26 +622,22 @@ function drawChart(){
     s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W-10) + '" y2="' + y + '" stroke="var(--line)"/>' +
          '<text x="' + (padL-6) + '" y="' + (y+4) + '" text-anchor="end" font-size="11" fill="var(--muted)">$' + (v/100) + "</text>";
   }
-  [["alice","#0077c8"],["bob","#00b894"]].forEach(function(pair){
-    var key = pair[0], color = pair[1];
-    var line = pts.map(function(p,i){ return X(i).toFixed(1) + "," + Y(p[key]).toFixed(1); }).join(" ");
+  if (pts.length){
+    var line = pts.map(function(p,i){ return X(i).toFixed(1) + "," + Y(p).toFixed(1); }).join(" ");
     var area = padL + "," + Y(0) + " " + line + " " + X(pts.length-1).toFixed(1) + "," + Y(0);
-    s += '<polygon points="' + area + '" fill="' + color + '" opacity="0.12"/>' +
-         '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
-    var last = pts[pts.length-1];
-    s += '<circle cx="' + X(pts.length-1) + '" cy="' + Y(last[key]) + '" r="5" fill="' + color + '" stroke="#fff" stroke-width="2"/>';
-  });
+    s += '<polygon points="' + area + '" fill="#0077c8" opacity="0.12"/>' +
+         '<polyline points="' + line + '" fill="none" stroke="#0077c8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
+         '<circle cx="' + X(pts.length-1) + '" cy="' + Y(pts[pts.length-1]) + '" r="5" fill="#0077c8" stroke="#fff" stroke-width="2"/>';
+  }
   $("chart").innerHTML = s;
 }
-function pushPoint(){
-  S.historyPts.push({ alice:S.users.alice.balance, bob:S.users.bob.balance });
-  drawChart();
-}
+function pushPoint(){ S.pts.push(S.me.balance); drawChart(); }
+
 /* ---------------- saga steps UI ---------------- */
 function buildSteps(){
   $("steps").innerHTML = STEPS.map(function(st, i){
     return '<div class="step" id="step-' + i + '"><span class="tick" id="tick-' + i + '">✓</span>' +
-      '<div class="ic">' + st.icon + '</div><span class="svc">' + st.svc + "</span><b>" + st.title + "</b>" +
+      '<div class="ic">' + (i+1) + '</div><span class="svc">' + st.svc + "</span><b>" + st.title + "</b>" +
       '<div class="when">' + st.detail + '</div><div class="when mono" id="when-' + i + '"></div></div>';
   }).join("");
 }
@@ -845,287 +669,64 @@ function stepFail(i, note){
 function formMsg(msg, cls){ var m = $("formMsg"); m.textContent = msg; m.className = "form-msg " + (cls || ""); }
 function setBusy(b){
   S.busy = b;
-  $("payBtn").disabled = b || (S.mode === "live" && !S.live.connected);
+  $("payBtn").disabled = b;
   $("payBtn").textContent = b ? "Processing…" : "Pay now →";
-  document.querySelectorAll("[data-deposit]").forEach(function(btn){ btn.disabled = b; });
+  $("depositBtn").disabled = b;
+  $("payeeBtn").disabled = b;
 }
-/* ---------------- services ---------------- */
-function renderServices(){
-  $("services").innerHTML = SERVICES.map(function(s, i){
-    return '<div class="svc-card"><div class="top"><span class="dot" id="svcDot-' + i + '"></span>' +
-      s.icon + " " + s.name + '</div><p>' + s.desc + '</p><div class="lat mono" id="svcLat-' + i + '"></div></div>';
-  }).join("");
-  updateServiceLatencies();
-}
-function updateServiceLatencies(){
-  SERVICES.forEach(function(s, i){
-    var el = $("svcLat-" + i); if (!el) return;
-    if (S.mode === "live" && !S.live.connected){
-      el.textContent = "not connected yet";
-    } else if (S.mode === "live" && i > 0){
-      el.textContent = "behind gateway · via gRPC + mTLS";
-    } else {
-      var jitter = Math.round(s.lat + (Math.random() * 10 - 5));
-      el.textContent = (S.mode === "live" ? "healthz " : "p50 ") + jitter + " ms · healthy";
-    }
-  });
-}
-setInterval(function(){ if (S.mode === "demo") updateServiceLatencies(); }, 3000);
-/* ---------------- demo engine ---------------- */
-function shortId(prefix){ return prefix + "_" + Math.random().toString(16).slice(2, 10); }
-async function demoPay(amount, key){
-  var from = S.from, to = S.to;
-  var F = S.users[from], T = S.users[to];
-  var tid = shortId("tr");
-  var t0 = performance.now();
-  resetSaga(); formMsg("");
-  log("POST /v1/transfers {from:" + F.walletId + ", to:" + T.walletId + ", amount:" + amount + ', currency:"USD"}', "info");
-  log("Idempotency-Key: " + key);
-  stepActive(0); await sleep(560);
-  stepDone(0, "routed · 202 path");
-  stepActive(1); await sleep(460);
-  log("auth: JWT verified for " + F.emailDemo + " · wallet ownership OK", "ok");
-  stepDone(1, "token valid");
-  stepActive(2); await sleep(520);
-  setState("pending");
-  log("transfer " + tid + " created · state=pending · outbox event written", "info");
-  stepDone(2, tid);
-  stepActive(3); await sleep(720);
-  if (F.balance - F.held < amount){
-    stepFail(3, "insufficient funds");
-    setState("failed");
-    log("wallet: HOLD rejected — available " + fmt(F.balance - F.held) + " < " + fmt(amount) + " · state=failed", "err");
-    log("webhook: transfer.failed.v1 queued for delivery", "warn");
-    addHistory("⛔", F.name + " → " + T.name, "Hold rejected · insufficient funds · " + tid, amount, "FAILED", "pill-bad");
-    formMsg("Transfer failed at the hold step — " + F.name + " only has " + fmt(F.balance - F.held) + " available. No money moved.", "err");
-    finishSaga(t0, tid, key, amount, "failed");
-    return;
-  }
-  F.held += amount;
-  renderWallets(from, null);
-  addLedger([
-    { account: F.name + " wallet", debit: amount, credit: 0, ref: tid + " hold" },
-    { account: "Holds account", debit: 0, credit: amount, ref: tid + " hold" }
-  ]);
-  setState("funds_held");
-  log("wallet: HOLD " + fmt(amount) + " on " + F.name + " · state=funds_held · ledger Dr " + F.name + " / Cr Holds", "ok");
-  stepDone(3, "funds_held");
-  stepActive(4); await sleep(680);
-  if (S.forceFail){
-    stepFail(4, "capture error (forced)");
-    log("wallet: CAPTURE failed (simulated downstream error) — saga compensating…", "err");
-    await sleep(650);
-    F.held -= amount;
-    renderWallets(from, null);
-    addLedger([
-      { account: "Holds account", debit: amount, credit: 0, ref: tid + " reversal" },
-      { account: F.name + " wallet", debit: 0, credit: amount, ref: tid + " reversal" }
-    ]);
-    setState("failed");
-    log("saga: compensation complete — hold released back to " + F.name + " · state=failed", "warn");
-    stepDone(5, "reversal posted");
-    stepActive(6); await sleep(420);
-    log("notification: failure email sent to " + F.name, "info");
-    stepDone(6, "email sent");
-    stepActive(7); await sleep(420);
-    log("webhook: transfer.failed.v1 delivered · 200 OK · HMAC signed", "info");
-    stepDone(7, "delivered");
-    addHistory("↩️", F.name + " → " + T.name, "Capture failed · hold compensated · " + tid, amount, "FAILED · REFUNDED", "pill-bad");
-    formMsg("Capture failed, so the saga compensated: the hold was released and " + F.name + " kept every cent. That's the rollback path.", "err");
-    finishSaga(t0, tid, key, amount, "failed");
-    return;
-  }
-  F.balance -= amount; F.held -= amount; T.balance += amount;
-  renderWallets(to, amount);
-  var dFrom = $("delta-" + from);
-  dFrom.textContent = "−" + fmt(amount);
-  dFrom.classList.remove("show"); void dFrom.offsetWidth; dFrom.classList.add("show");
-  log("wallet: CAPTURE " + fmt(amount) + " · " + T.name + " credited · state=completed", "ok");
-  stepDone(4, "credited " + T.name);
-  stepActive(5); await sleep(520);
-  addLedger([
-    { account: "Holds account", debit: amount, credit: 0, ref: tid + " capture" },
-    { account: T.name + " wallet", debit: 0, credit: amount, ref: tid + " capture" }
-  ]);
-  setState("completed");
-  log("ledger: Dr Holds / Cr " + T.name + " posted · debits = credits ✓", "ok");
-  stepDone(5, "balanced ✓");
-  pushPoint();
-  stepActive(6); await sleep(560);
-  log("notification: outbox → NATS JetStream → email receipt to " + T.name, "info");
-  stepDone(6, "email sent");
-  stepActive(7); await sleep(520);
-  log("webhook: transfer.completed.v1 delivered · 200 OK · HMAC signed", "ok");
-  stepDone(7, "delivered");
-  S.volume += amount; S.count += 1;
-  renderWallets();
-  addHistory("💸", F.name + " → " + T.name, "Saga completed · " + tid + " · key " + key.slice(0, 8) + "…", amount, "COMPLETED", "pill-ok");
-  formMsg("✓ " + fmt(amount) + " sent from " + F.name + " to " + T.name + " — saga completed, ledger balanced.", "ok");
-  finishSaga(t0, tid, key, amount, "completed");
-}
-function finishSaga(t0, tid, key, amount, state){
-  var secs = ((performance.now() - t0) / 1000).toFixed(1);
-  $("statSaga").textContent = secs + "s";
-  S.lastTransfer = { id: tid, key: key, from: S.from, to: S.to, amount: amount, state: state };
-  $("retryBtn").disabled = false;
-  S.idemKey = uuid();
-  $("idemKey").textContent = S.idemKey;
-  log("saga finished in " + secs + "s · transfer " + tid + " · state=" + state, state === "completed" ? "ok" : "warn");
-}
-async function demoDeposit(who){
-  var u = S.users[who], amt = 5000, ref = shortId("dep");
-  log("POST /v1/wallets/" + u.walletId + "/deposits {amount:5000} · Idempotency-Key: " + uuid().slice(0, 8) + "…", "info");
-  await sleep(520);
-  u.balance += amt;
-  renderWallets(who, amt);
-  addLedger([
-    { account: "External / bank", debit: amt, credit: 0, ref: ref },
-    { account: u.name + " wallet", debit: 0, credit: amt, ref: ref }
-  ]);
-  S.volume += amt; renderWallets(); pushPoint();
-  addHistory("🏦", "Deposit → " + u.name, "Balanced against external account · " + ref, amt, "COMPLETED", "pill-ok");
-  log("wallet: deposit " + fmt(amt) + " credited to " + u.name + " · new balance " + fmt(u.balance), "ok");
-}
-/* ---------------- controls ---------------- */
-function parseAmount(){
-  var v = parseFloat($("amount").value);
-  if (!isFinite(v) || v <= 0) return null;
-  return Math.round(v * 100);
-}
-$("swapBtn").addEventListener("click", function(){
-  if (S.users.bob.external){ formMsg("External payee selected — you can only send to them, not from them. Reset to Bob to swap.", "err"); return; }
-  var t = S.from; S.from = S.to; S.to = t;
-  $("fromName").textContent = S.users[S.from].name;
-  $("toName").textContent = S.users[S.to].name;
-  log("direction swapped: " + S.users[S.from].name + " → " + S.users[S.to].name);
-});
-document.querySelectorAll("[data-amt]").forEach(function(chip){
-  chip.addEventListener("click", function(){ $("amount").value = Number(chip.dataset.amt).toFixed(2); });
-});
-$("failToggle").addEventListener("click", function(){
-  S.forceFail = !S.forceFail;
-  this.setAttribute("aria-pressed", String(S.forceFail));
-  log(S.forceFail ? "chaos: next capture will fail — watch the saga compensate" : "chaos off: captures will succeed",
-      S.forceFail ? "warn" : "ok");
-});
-$("idemNew").addEventListener("click", function(){
-  S.idemKey = uuid(); $("idemKey").textContent = S.idemKey;
-  log("new Idempotency-Key generated: " + S.idemKey);
-});
-$("payBtn").addEventListener("click", async function(){
-  if (S.busy) return;
-  var amount = parseAmount();
-  if (!amount){ formMsg("Enter an amount above $0.00 first.", "err"); return; }
-  setBusy(true);
-  try {
-    if (S.mode === "demo") await demoPay(amount, S.idemKey);
-    else await livePay(amount, S.idemKey, S.from, S.to);
-  } catch (e){ formMsg(String(e.message || e), "err"); }
-  setBusy(false);
-});
-$("retryBtn").addEventListener("click", async function(){
-  if (S.busy || !S.lastTransfer) return;
-  var lt = S.lastTransfer;
-  setBusy(true);
-  try {
-    if (S.mode === "demo"){
-      log("POST /v1/transfers retried with SAME Idempotency-Key " + lt.key.slice(0, 13) + "…", "warn");
-      await sleep(650);
-      log("gateway: duplicate suppressed — returning original transfer " + lt.id + " (state=" + lt.state + "), no double charge ✓", "ok");
-      formMsg("↩ Same key, same transfer (" + lt.id + ") — the backend deduped it. Balances unchanged: that's idempotency.", "ok");
-    } else {
-      log("Retrying transfer with SAME Idempotency-Key " + lt.key.slice(0, 13) + "… — backend should return the original transfer", "warn");
-      await livePay(lt.amount, lt.key, lt.from, lt.to, true);
-    }
-  } catch (e){ formMsg(String(e.message || e), "err"); }
-  setBusy(false);
-});
-document.querySelectorAll("[data-deposit]").forEach(function(btn){
-  btn.addEventListener("click", async function(){
-    if (S.busy) return;
-    setBusy(true);
-    try {
-      if (S.mode === "demo") await demoDeposit(btn.dataset.deposit);
-      else await liveDeposit(btn.dataset.deposit);
-    } catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
-    setBusy(false);
-  });
-});
-/* ---------------- mode switching ---------------- */
-var demoSnapshot = null;
-function snapshotDemo(){
-  demoSnapshot = JSON.stringify({
-    users: S.users, ledger: S.ledger, pts: S.historyPts,
-    volume: S.volume, count: S.count, shown: shownBal,
-    historyHtml: $("history").innerHTML
-  });
-}
-function restoreDemo(){
-  if (!demoSnapshot) return;
-  var d = JSON.parse(demoSnapshot);
-  S.users = d.users; S.ledger = d.ledger; S.historyPts = d.pts;
-  S.volume = d.volume; S.count = d.count; shownBal = d.shown;
-  $("history").innerHTML = d.historyHtml;
-  renderWallets(); renderLedger(0); resetSaga();
-}
-function setMode(mode){
-  if (mode === S.mode && document.body.classList.contains("authed")) return;
-  var wasAuthed = document.body.classList.contains("authed");
-  S.mode = mode;
-  document.body.classList.toggle("live", mode === "live");
-  $("modeDemo").classList.toggle("on", mode === "demo");
-  $("modeLive").classList.toggle("on", mode === "live");
-  $("modeDemo").setAttribute("aria-pressed", String(mode === "demo"));
-  $("modeLive").setAttribute("aria-pressed", String(mode === "live"));
-  $("authModeDemo").classList.toggle("on", mode === "demo");
-  $("authModeLive").classList.toggle("on", mode === "live");
-  $("authModeDemo").setAttribute("aria-pressed", String(mode === "demo"));
-  $("authModeLive").setAttribute("aria-pressed", String(mode === "live"));
-  $("failToggle").disabled = mode === "live";
-  $("failToggle").style.opacity = mode === "live" ? ".45" : "1";
-  updateAuthModeUI();
-  if (wasAuthed){
-    clearSession();
-    authMsg("Switched to " + (mode === "live" ? "Live backend" : "Demo") + " — sign in again to continue.", "ok");
-  }
-}
-$("modeDemo").addEventListener("click", function(){ setMode("demo"); });
-$("modeLive").addEventListener("click", function(){ setMode("live"); });
-/* ---------------- live backend ---------------- */
+
+/* ---------------- backend API (with wake-up retries) ---------------- */
 async function api(path, opts){
   opts = opts || {};
-  try { return await apiOnce(path, opts); }
-  catch (e){
-    if (e.status === 401 && path.indexOf("/v1/auth/") !== 0 && opts.token && AUTH.refreshToken && opts.token === AUTH.accessToken && !opts._retried){
-      log("401 from " + path + " — access token expired/rejected, rotating refresh token and retrying once…", "warn");
-      await refreshSession();
-      var retry = Object.assign({}, opts, { token: AUTH.accessToken, _retried: true });
-      return await apiOnce(path, retry);
+  var attempts = opts.wakeRetry ? 4 : 1;
+  for (var attempt = 1; ; attempt++){
+    try { return await apiOnce(path, opts); }
+    catch (e){
+      if (e.status === 401 && path.indexOf("/v1/auth/") !== 0 && opts.token &&
+          AUTH.refreshToken && opts.token === AUTH.accessToken && !opts._retried){
+        log("401 from " + path + " — access token expired, rotating refresh token and retrying once…", "warn");
+        await refreshSession();
+        var retry = Object.assign({}, opts, { token: AUTH.accessToken, _retried: true });
+        return await api(path, retry);
+      }
+      /* Backend sleeping / unreachable: wait and retry (safe: GETs and
+         idempotency-keyed POSTs only — callers opt in via wakeRetry). */
+      if (!e.status && attempt < attempts){
+        var waitS = attempt * 5;
+        if (opts.onWake) opts.onWake(attempt, waitS);
+        log("backend not answering yet (it may be waking up) — retrying " + path + " in " + waitS + "s…", "warn");
+        setStatus("Backend waking up…", "warn");
+        await sleep(waitS * 1000);
+        continue;
+      }
+      throw e;
     }
-    throw e;
   }
 }
 async function apiOnce(path, opts){
   var ctrl = new AbortController();
-  var timer = setTimeout(function(){ ctrl.abort(); }, opts.timeout || 180000); // free tier: ~90s wake + 15-70s argon2
+  var timer = setTimeout(function(){ ctrl.abort(); }, opts.timeout || 180000);
   var headers = { "Content-Type": "application/json" };
   if (opts.token) headers["Authorization"] = "Bearer " + opts.token;
   if (opts.idem) headers["Idempotency-Key"] = opts.idem;
   var res;
   try {
-    res = await fetch(S.live.base + path, {
+    res = await fetch(API_BASE + path, {
       method: opts.method || "GET", headers: headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined,
       signal: ctrl.signal
     });
   } catch (e){
     clearTimeout(timer);
+    var err;
     if (e.name === "AbortError"){
-      if (path === "/v1/auth/register") throw new Error("Timed out after 3 minutes waiting for " + path + " — your account may already have been created in the Render database, so do NOT sign up again; switch to Log in and try signing in.");
-      if (path.indexOf("/v1/auth/") === 0) throw new Error("Timed out after 3 minutes waiting for " + path + " — the free backend may still be waking up. Wait a moment, then log in once (don't resubmit repeatedly).");
-      throw new Error("Timed out after 3 minutes waiting for " + path + " — backend may still be waking up.");
+      err = new Error("Timed out after 3 minutes waiting for " + path + " — the backend may still be waking up. Wait a moment and try again.");
+      err.timeout = true;
+    } else {
+      err = new Error("Could not reach the backend at " + API_BASE + path + " — it may be waking up or offline.");
+      err.network = true;
     }
-    throw new Error("Could not reach " + S.live.base + path + " — backend offline, wrong URL, or blocked by CORS.");
+    throw err;
   }
   clearTimeout(timer);
   var text = await res.text();
@@ -1133,134 +734,45 @@ async function apiOnce(path, opts){
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text }; }
   if (!res.ok){
     var detail = (data && (data.error || data.message || data.raw)) || res.statusText;
-    var err = new Error("HTTP " + res.status + " on " + path + ": " + String(detail).slice(0, 160));
-    err.status = res.status; throw err;
+    var httpErr = new Error("HTTP " + res.status + " on " + path + ": " + String(detail).slice(0, 160));
+    httpErr.status = res.status; throw httpErr;
   }
   return { status: res.status, data: data };
 }
-async function fetchBalance(who){
-  var u = S.users[who];
-  if (u.external) return u.balance;
-  var r = await api("/v1/wallets/" + u.walletId + "/balance", { token: u.token });
-  var amt = r.data && r.data.balance && r.data.balance.amount;
-  if (typeof amt === "number") u.balance = amt;
-  return u.balance;
+function setStatus(text, cls){
+  $("statusText").textContent = text;
+  $("statusDot").className = "dot" + (cls ? " " + cls : "");
 }
-async function setupUser(who, stamp){
-  var u = S.users[who];
-  u.email = "payflow." + who + "." + stamp + "@example.com";
-  var password = "PayFlow!demo123";
-  log("POST /v1/auth/register {" + u.email + "}", "info");
-  await api("/v1/auth/register", { method: "POST", body: { email: u.email, password: password } });
-  log("POST /v1/auth/login → access_token", "info");
-  var login = await api("/v1/auth/login", { method: "POST", body: { email: u.email, password: password } });
-  u.token = login.data.access_token;
-  if (!u.token) throw new Error("Login for " + u.name + " returned no access_token.");
-  log("POST /v1/wallets {currency:\"USD\"} for " + u.name, "info");
-  var w = await api("/v1/wallets", { method: "POST", token: u.token, body: { currency: "USD" } });
-  u.walletId = w.data.id;
-  u.balance = 0; u.held = 0;
-  log(u.name + " wallet created: " + u.walletId, "ok");
-}
-async function livePay(amount, key, from, to, isRetry){
-  if (!S.live.connected) throw new Error("Sign in to the live backend first.");
-  var F = S.users[from], T = S.users[to];
+async function wakeBackend(stage){
+  setAuthStage(stage || "Waking the backend");
   var t0 = performance.now();
-  resetSaga(); formMsg("");
-  log("POST /v1/transfers {from:" + F.walletId + ", to:" + T.walletId + ", amount:" + amount + "} · Idempotency-Key: " + key.slice(0, 13) + "…", "info");
-  stepActive(0);
-  var r = await api("/v1/transfers", {
-    method: "POST", token: F.token, idem: key,
-    body: { from: F.walletId, to: T.walletId, amount: amount, currency: "USD" }
-  });
-  var tid = r.data && r.data.id;
-  stepDone(0, "HTTP " + r.status);
-  stepDone(1, "JWT accepted");
-  if (!tid) throw new Error("Transfer response had no id: " + JSON.stringify(r.data).slice(0, 160));
-  if (isRetry && S.lastTransfer && tid === S.lastTransfer.id)
-    log("dedupe ✓ backend returned the SAME transfer " + tid + " — no double charge", "ok");
-  setState((r.data && r.data.state) || "pending");
-  stepDone(2, tid);
-  log("transfer " + tid + " accepted (" + r.status + ") — polling GET /v1/transfers/" + tid, "info");
-  stepActive(3);
-  var lastState = "", finalState = null;
-  for (var i = 0; i < 45; i++){
-    await sleep(800);
-    var poll = await api("/v1/transfers/" + tid, { token: F.token });
-    var state = poll.data && (poll.data.state || poll.data.status);
-    if (state !== lastState){
-      log("poll → state=" + state, state === "completed" ? "ok" : state === "failed" ? "err" : "info");
-      lastState = state; setState(state);
-    }
-    if (state === "funds_held") stepDone(3, "funds_held");
-    if (state === "completed" || state === "failed"){ finalState = state; break; }
+  try {
+    await api("/healthz", { timeout: 180000, wakeRetry: true });
+  } catch (e){
+    if (!e.status) throw e; /* unreachable even after retries */
+    /* any HTTP answer means the backend is awake */
   }
-  if (!finalState){
-    log("still not final after ~36s of polling — check the transfer in Postman: GET /v1/transfers/" + tid, "warn");
-    formMsg("Transfer " + tid + " is taking unusually long. Balances refreshed below; poll it in Postman to follow up.", "err");
-    await fetchBalance(from); await fetchBalance(to); renderWallets();
-    finishSaga(t0, tid, key, amount, lastState || "pending");
-    return;
-  }
-  if (finalState === "failed"){
-    stepFail(3, "saga failed");
-    await fetchBalance(from); await fetchBalance(to); renderWallets();
-    addHistory("⛔", F.name + " → " + T.name, "Live · state=failed · " + tid, amount, "FAILED", "pill-bad");
-    formMsg("Transfer failed on the backend (state=failed) — likely insufficient funds. Balances refreshed from the API.", "err");
-    finishSaga(t0, tid, key, amount, "failed");
-    return;
-  }
-  stepDone(3, "funds_held");
-  stepActive(4); await sleep(420); stepDone(4, "credited " + T.name);
-  stepActive(5); await sleep(420);
-  if (!isRetry){
-    addLedger([
-      { account: F.name + " wallet", debit: amount, credit: 0, ref: tid.slice(0, 13) + " hold*" },
-      { account: "Holds account", debit: 0, credit: amount, ref: tid.slice(0, 13) + " hold*" },
-      { account: "Holds account", debit: amount, credit: 0, ref: tid.slice(0, 13) + " capture*" },
-      { account: T.name + " wallet", debit: 0, credit: amount, ref: tid.slice(0, 13) + " capture*" }
-    ]);
-    S.volume += amount; S.count += 1;
-  }
-  stepDone(5, "derived* · balanced ✓");
-  stepActive(6); await sleep(420);
-  log("notification: transfer.completed.v1 consumed by notification service (check Mailpit :8025 locally)", "info");
-  stepDone(6, "event consumed");
-  stepActive(7); await sleep(420);
-  log("webhook: transfer.completed.v1 dispatched to registered endpoints", "info");
-  stepDone(7, "dispatched");
-  await fetchBalance(from); await fetchBalance(to);
-  renderWallets(to, isRetry ? null : amount);
-  pushPoint();
-  if (!isRetry) addHistory("💸", F.name + " → " + T.name, "Live · saga completed · " + tid, amount, "COMPLETED", "pill-ok");
-  formMsg("✓ Real transfer completed on your backend — " + fmt(amount) + " " + F.name + " → " + T.name + ". Balances read back from the API.", "ok");
-  finishSaga(t0, tid, key, amount, "completed");
+  var ms = Math.round(performance.now() - t0);
+  log("backend awake ✓ healthz answered in " + ms + " ms", "ok");
+  setStatus("Backend connected", "");
+  return ms;
 }
-async function liveDeposit(who){
-  if (!S.live.connected) throw new Error("Sign in to the live backend first.");
-  var u = S.users[who];
-  log("POST /v1/wallets/" + u.walletId + "/deposits {amount:5000}", "info");
-  await api("/v1/wallets/" + u.walletId + "/deposits", {
-    method: "POST", token: u.token, idem: uuid(), body: { amount: 5000, currency: "USD" }
-  });
-  await fetchBalance(who);
-  renderWallets(who, 5000);
-  addLedger([
-    { account: "External / bank", debit: 5000, credit: 0, ref: "deposit (derived)" },
-    { account: u.name + " wallet", debit: 0, credit: 5000, ref: "deposit (derived)" }
-  ]);
-  S.volume += 5000; renderWallets(); pushPoint();
-  addHistory("🏦", "Deposit → " + u.name, "Live backend", 5000, "COMPLETED", "pill-ok");
-  log("deposit credited · " + u.name + " balance " + fmt(u.balance) + " (from API)", "ok");
+function balanceAmount(data){
+  if (!data) return null;
+  if (typeof data.amount === "number") return data.amount;
+  if (typeof data.balance === "number") return data.balance;
+  if (data.balance && typeof data.balance.amount === "number") return data.balance.amount;
+  return null;
 }
-/* ---------------- authentication & session ---------------- */
-var AUTH = { tab:"login", provider:null, email:null, userId:null, accessToken:null, refreshToken:null,
-             issuedAt:0, expiresAt:0, ttlTotal:900, refreshing:false, demo:false };
-var bobBackup = null;
-function b64url(obj){
-  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
-    .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function fetchBalance(){
+  var r = await api("/v1/wallets/" + S.me.walletId + "/balance",
+                    { token: AUTH.accessToken, wakeRetry: true });
+  var amt = balanceAmount(r.data);
+  if (typeof amt === "number") S.me.balance = amt;
+  return S.me.balance;
 }
+
+/* ---------------- session ---------------- */
 function decodeJwt(token){
   try {
     var parts = String(token).split(".");
@@ -1271,23 +783,15 @@ function decodeJwt(token){
     return { header: dec(parts[0]), payload: dec(parts[1]) };
   } catch (e){ return null; }
 }
-function mintDemoTokens(email){
-  var now = Math.floor(Date.now()/1000);
-  var payload = { sub: AUTH.userId || uuid(), email: email, iss: "payflow-demo",
-                  iat: now, exp: now + 900, typ: "access" };
-  AUTH.userId = payload.sub;
-  var sig = b64url({ s: uuid() + uuid() });
-  return { access_token: b64url({ alg:"EdDSA", typ:"JWT" }) + "." + b64url(payload) + "." + sig,
-           refresh_token: "demo_refresh_" + uuid().replace(/-/g,""), expires_in: 900 };
-}
-function storeTokens(data, email){
+function storeTokens(data){
   AUTH.accessToken = data.access_token;
   if (data.refresh_token) AUTH.refreshToken = data.refresh_token;
-  AUTH.email = email || AUTH.email;
   var decoded = decodeJwt(AUTH.accessToken);
   var now = Math.floor(Date.now()/1000);
   if (decoded && decoded.payload){
     AUTH.userId = decoded.payload.sub || AUTH.userId;
+    if (!AUTH.email && decoded.payload.email) AUTH.email = decoded.payload.email;
+    if (!AUTH.name && decoded.payload.name) AUTH.name = decoded.payload.name;
     AUTH.issuedAt = decoded.payload.iat || now;
     AUTH.expiresAt = decoded.payload.exp || (now + (data.expires_in || 900));
   } else {
@@ -1295,28 +799,28 @@ function storeTokens(data, email){
     AUTH.expiresAt = now + (data.expires_in || 900);
   }
   AUTH.ttlTotal = Math.max(1, AUTH.expiresAt - AUTH.issuedAt);
-  S.users.alice.token = AUTH.accessToken;
   renderSession();
 }
 function truncTok(t){ return t ? t.slice(0, 26) + "…" + t.slice(-10) + "  (" + t.length + " chars)" : "—"; }
+function displayName(){
+  if (AUTH.name) return AUTH.name;
+  if (!AUTH.email) return "You";
+  var p = AUTH.email.split("@")[0].replace(/[._-]+/g, " ").trim();
+  return p ? p.replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : "You";
+}
 function renderSession(){
   if (!AUTH.accessToken) return;
   var d = decodeJwt(AUTH.accessToken);
-  var name = displayName(AUTH.email);
-  $("chipEmail").textContent = AUTH.email || "signed in";
-  $("chipAvatar").textContent = (name || "?").charAt(0).toUpperCase();
+  $("chipEmail").textContent = AUTH.email || AUTH.name || "signed in";
+  $("chipAvatar").textContent = displayName().charAt(0).toUpperCase();
   $("clEmail").textContent = AUTH.email || "—";
+  $("clProvider").textContent = AUTH.provider || "—";
   $("clSub").textContent = AUTH.userId || "—";
-  $("clAlg").textContent = d && d.header ? (d.header.alg + " · " + (d.header.typ || "JWT") + (AUTH.demo ? " · simulated" : "")) : "—";
+  $("clAlg").textContent = d && d.header ? (d.header.alg + " · " + (d.header.typ || "JWT")) : "—";
   $("clIat").textContent = AUTH.issuedAt ? new Date(AUTH.issuedAt*1000).toLocaleTimeString("en-GB") : "—";
   $("clExp").textContent = AUTH.expiresAt ? new Date(AUTH.expiresAt*1000).toLocaleTimeString("en-GB") : "—";
-  $("clBackend").textContent = AUTH.demo ? "demo engine (in-browser)" : S.live.base;
   $("tokAccess").textContent = truncTok(AUTH.accessToken);
   $("tokRefresh").textContent = truncTok(AUTH.refreshToken);
-  $("sessionSub").textContent = AUTH.demo
-    ? "Signed in via " + (AUTH.provider || "demo") + ". Demo session — this JWT is simulated in your browser (same shape and 15-minute TTL as the backend). Refresh rotates it exactly like the real flow."
-    : "Decoded live from the JWT your backend issued. Every wallet and transfer call carries it as Authorization: Bearer. On expiry (or a 401), PayFlow rotates the refresh token automatically.";
-  $("payeeRow").style.display = AUTH.demo ? "none" : "";
   tickTtl();
 }
 function fmtTtl(sec){
@@ -1340,43 +844,44 @@ function tickTtl(){
   }
 }
 setInterval(tickTtl, 1000);
+
 async function refreshSession(){
   if (AUTH.refreshing) return;
   if (!AUTH.refreshToken) throw new Error("No refresh token in session.");
   AUTH.refreshing = true;
   try {
-    if (AUTH.demo){
-      await sleep(450);
-      var old = AUTH.refreshToken;
-      storeTokens(mintDemoTokens(AUTH.email), AUTH.email);
-      log("POST /v1/auth/refresh (demo) — tokens rotated, old refresh " + old.slice(0,18) + "… is now dead ✓", "ok");
-    } else {
-      log("POST /v1/auth/refresh {refresh_token: …} — rotating token pair", "info");
-      var r = await apiOnce("/v1/auth/refresh", { method:"POST", body:{ refresh_token: AUTH.refreshToken } });
-      storeTokens(r.data, AUTH.email);
-      log("refresh ✓ fresh access + refresh token issued; the old refresh token no longer works", "ok");
-    }
-    formMsg("🔁 Tokens rotated — new JWT TTL " + fmtTtl(AUTH.expiresAt - Math.floor(Date.now()/1000)) + ".", "ok");
+    log("POST /v1/auth/refresh — rotating token pair", "info");
+    var r = await apiOnce("/v1/auth/refresh", { method:"POST", body:{ refresh_token: AUTH.refreshToken } });
+    storeTokens(r.data);
+    log("refresh ✓ fresh access + refresh token issued; the old refresh token no longer works", "ok");
+    formMsg("Tokens rotated — new JWT TTL " + fmtTtl(AUTH.expiresAt - Math.floor(Date.now()/1000)) + ".", "ok");
   } finally { AUTH.refreshing = false; }
 }
 function clearSession(){
-  AUTH.accessToken = null; AUTH.refreshToken = null; AUTH.email = null; AUTH.userId = null;
-  AUTH.provider = null; AUTH.expiresAt = 0; S.live.connected = false;
+  AUTH.accessToken = null; AUTH.refreshToken = null; AUTH.email = null; AUTH.name = null;
+  AUTH.userId = null; AUTH.provider = null; AUTH.expiresAt = 0;
+  S.me = { name:"You", balance:0, walletId:"" };
+  S.payee = { walletId:"" };
+  S.ledger = []; S.pts = []; S.volume = 0; S.count = 0; S.lastTransfer = null;
+  shownBal = 0;
+  $("payeeWallet").value = "";
+  $("retryBtn").disabled = true;
+  $("statSaga").textContent = "—";
+  renderHistoryEmpty(); renderLedger(0); renderWallets(); resetSaga(); formMsg("");
   document.body.classList.remove("authed");
-  resetAuthView();
   window.scrollTo(0, 0);
 }
 async function doLogout(){
-  var wasDemo = AUTH.demo, email = AUTH.email;
-  if (!wasDemo && AUTH.accessToken){
+  if (AUTH.accessToken){
     try {
       log("POST /v1/auth/logout — revoking refresh token server-side", "info");
       await apiOnce("/v1/auth/logout", { method:"POST", token:AUTH.accessToken,
         body:{ refresh_token: AUTH.refreshToken } });
     } catch (e){ log("logout call: " + (e.message || e) + " (clearing local session anyway)", "warn"); }
   }
+  var email = AUTH.email;
   clearSession();
-  authMsg("Logged out" + (email ? " (" + email + ")" : "") + " — refresh token revoked, session cleared.", "ok");
+  authMsg("Logged out" + (email ? " (" + email + ")" : "") + " — session cleared.", "ok");
 }
 $("logoutBtn").addEventListener("click", doLogout);
 $("logoutBtn2").addEventListener("click", doLogout);
@@ -1386,166 +891,226 @@ $("refreshBtn").addEventListener("click", async function(){
   catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
   this.disabled = false;
 });
-function displayName(email){
-  if (!email) return "You";
-  var p = email.split("@")[0].replace(/[._-]+/g, " ").trim();
-  return p ? p.replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : "You";
-}
-function applyNames(){
-  ["alice","bob"].forEach(function(w){
-    $("name-" + w).textContent = S.users[w].name;
-    $("avatar-" + w).textContent = S.users[w].name.charAt(0).toUpperCase();
-  });
-  $("fromName").textContent = S.users[S.from].name;
-  $("toName").textContent = S.users[S.to].name;
+
+/* ---------------- open the real account: me + wallet ---------------- */
+async function openAccount(){
+  setAuthStage("Signed in — loading your account");
+  var me = await api("/v1/auth/me", { token: AUTH.accessToken, wakeRetry: true });
+  if (me.data){
+    if (me.data.id) AUTH.userId = me.data.id;
+    if (me.data.email) AUTH.email = me.data.email;
+    if (me.data.name) AUTH.name = me.data.name;
+  }
+  log("GET /v1/auth/me → " + (AUTH.email || AUTH.name || AUTH.userId), "ok");
+  S.me.name = displayName();
+  renderSession();
+
+  setAuthStage("Opening your USD wallet");
+  var wallet = null;
+  try {
+    var list = await api("/v1/wallets", { token: AUTH.accessToken, wakeRetry: true });
+    var items = Array.isArray(list.data) ? list.data
+      : (list.data && (list.data.wallets || list.data.items)) || null;
+    if (items && items.length){
+      wallet = items.filter(function(w){ return !w.currency || w.currency === "USD"; })[0] || items[0];
+      log("loaded your existing wallet: " + wallet.id, "ok");
+    } else if (list.data && list.data.id){
+      wallet = list.data;
+      log("loaded your existing wallet: " + wallet.id, "ok");
+    }
+  } catch (e){
+    if (!e.status) throw e;
+    log("GET /v1/wallets answered HTTP " + e.status + " — creating a wallet instead", "warn");
+  }
+  if (!wallet){
+    var created = await api("/v1/wallets", { method:"POST", token:AUTH.accessToken, body:{ currency:"USD" } });
+    wallet = created.data;
+    log("your wallet created: " + wallet.id, "ok");
+  }
+  S.me.walletId = wallet.id;
+  var amt = balanceAmount(wallet);
+  if (typeof amt === "number") S.me.balance = amt;
+  await fetchBalance();
+  shownBal = S.me.balance;
+  S.pts = [S.me.balance];
+  setStatus("Backend connected", "");
+  log("signed in ✓ " + S.me.name + " · balance " + fmt(S.me.balance) + " · wallet " + S.me.walletId, "ok");
 }
 function enterApp(){
   document.body.classList.add("authed");
   window.scrollTo(0, 0);
-  applyNames(); renderSession(); renderWallets(); renderLedger(0); resetSaga(); updateServiceLatencies();
-  if (AUTH.demo){
-    $("modeNote").textContent = "● Demo mode — simulated JWT & payments in your browser, no real money";
-    $("statusText").textContent = "Demo · signed in as " + AUTH.email;
-    $("statusDot").className = "dot";
-  } else {
-    $("modeNote").textContent = "● Live mode — authenticated against " + S.live.base + " · real API, real saga";
-    $("statusText").textContent = "Live · gateway connected";
-    $("statusDot").className = "dot";
-    $("ledgerSub").textContent = "Entries shown here are derived from each transfer — the raw entries API lives on the wallet service (:8081) and isn't routed by the gateway. Balances and states are read live from the API.";
-    $("svcSub").textContent = "Only the gateway is reachable from the browser; the other five services sit behind it on gRPC + mTLS. Their status is inferred from transfer progress.";
-  }
+  renderSession(); renderWallets(); renderLedger(0); resetSaga();
   setBusy(false);
 }
-/* demo reseed with the signed-in user's name */
-function reseedDemo(email, nameOverride){
-  var name = nameOverride || displayName(email);
-  S.users.alice = { name:name, balance:3500, held:0, walletId:"demo-" + name.toLowerCase().replace(/\s+/g,"-") + "-001",
-                    token:AUTH.accessToken, email:email, emailDemo:email };
-  S.users.bob = { name:"Bob", balance:1500, held:0, walletId:"demo-bob-001", token:null,
-                  email:null, emailDemo:"bob@example.com" };
-  S.from = "alice"; S.to = "bob"; S.volume = 6500; S.count = 1; S.lastTransfer = null;
-  shownBal = { alice:3500, bob:1500 };
-  S.historyPts = [{alice:0,bob:0},{alice:5000,bob:0},{alice:3500,bob:1500}];
-  var t = nowT();
-  S.ledger = [
-    { time:t, account:"External / bank", debit:5000, credit:0, ref:"dep_seed" },
-    { time:t, account:name + " wallet", debit:0, credit:5000, ref:"dep_seed" },
-    { time:t, account:name + " wallet", debit:1500, credit:0, ref:"tr_seed hold" },
-    { time:t, account:"Holds account", debit:0, credit:1500, ref:"tr_seed hold" },
-    { time:t, account:"Holds account", debit:1500, credit:0, ref:"tr_seed capture" },
-    { time:t, account:"Bob wallet", debit:0, credit:1500, ref:"tr_seed capture" }
-  ];
-  $("history").innerHTML = "";
-  addHistory("🏦", "Deposit → " + name, "Seed deposit · dep_seed", 5000, "COMPLETED", "pill-ok");
-  addHistory("💸", name + " → Bob", "Seed transfer · tr_seed", 1500, "COMPLETED", "pill-ok");
-  $("retryBtn").disabled = true;
-  $("sub-alice").textContent = "USD wallet · you";
-  $("sub-bob").textContent = "USD wallet · payee";
+
+/* ---------------- transfers & deposits (real API) ---------------- */
+function finishSaga(t0, tid, key, amount, payeeWalletId, state){
+  var secs = ((performance.now() - t0) / 1000).toFixed(1);
+  $("statSaga").textContent = secs + "s";
+  S.lastTransfer = { id: tid, key: key, amount: amount, payeeWalletId: payeeWalletId, state: state };
+  $("retryBtn").disabled = false;
+  S.idemKey = uuid();
+  $("idemKey").textContent = S.idemKey;
+  log("saga finished in " + secs + "s · transfer " + tid + " · state=" + state,
+      state === "completed" ? "ok" : "warn");
 }
-/* live sign-in: wake backend, auth, wallet, payee */
-async function liveAuth(email, password, isSignup){
-  var base = $("authGateway").value.trim().replace(/\/+$/, "");
-  if (!/^https?:\/\//.test(base)) throw new Error("Enter the full gateway URL, starting with https://");
-  S.live.base = base;
-  setAuthStage("Waking the backend at " + base);
+async function sendTransfer(amount, key, payeeWalletId, isRetry){
   var t0 = performance.now();
-  await apiOnce("/healthz", { timeout: 180000 });
-  var ms = Math.round(performance.now() - t0);
-  SERVICES[0].lat = Math.max(1, ms);
-  log("gateway healthy ✓ healthz answered in " + ms + " ms", "ok");
-  if (isSignup){
-    setAuthStage("Creating your account in the Render database — hashing your password securely (argon2id)");
-    log("POST /v1/auth/register {" + email + "}", "info");
-    try {
-      await apiOnce("/v1/auth/register", { method:"POST", timeout:180000, body:{ email:email, password:password } }); // never auto-retried: would duplicate the account
-    } catch (e){
-      if (e.status === 409) throw new Error("That email is already registered — switch to Log in.");
-      throw e;
+  resetSaga(); formMsg("");
+  log("POST /v1/transfers {from:" + S.me.walletId + ", to:" + payeeWalletId + ", amount:" + amount +
+      "} · Idempotency-Key: " + key.slice(0, 13) + "…", "info");
+  stepActive(0);
+  var r = await api("/v1/transfers", {
+    method: "POST", token: AUTH.accessToken, idem: key, wakeRetry: true,
+    onWake: function(){ formMsg("Backend is waking up — retrying your transfer with the same idempotency key…", "wait"); },
+    body: { from: S.me.walletId, to: payeeWalletId, amount: amount, currency: "USD" }
+  });
+  var tid = r.data && r.data.id;
+  stepDone(0, "HTTP " + r.status);
+  stepDone(1, "JWT accepted");
+  if (!tid) throw new Error("Transfer response had no id: " + JSON.stringify(r.data).slice(0, 160));
+  if (isRetry && S.lastTransfer && tid === S.lastTransfer.id)
+    log("dedupe ✓ backend returned the SAME transfer " + tid + " — no double charge", "ok");
+  var state = (r.data && (r.data.state || r.data.status)) || "pending";
+  setState(state);
+  stepDone(2, tid);
+  log("transfer " + tid + " accepted (" + r.status + ") — polling GET /v1/transfers/" + tid, "info");
+
+  var finalState = (state === "completed" || state === "failed") ? state : null;
+  if (!finalState){
+    stepActive(3);
+    var lastState = state;
+    for (var i = 0; i < 75; i++){
+      await sleep(800);
+      var poll = await api("/v1/transfers/" + tid, { token: AUTH.accessToken, wakeRetry: true });
+      state = poll.data && (poll.data.state || poll.data.status);
+      if (state !== lastState){
+        log("poll → state=" + state, state === "completed" ? "ok" : state === "failed" ? "err" : "info");
+        lastState = state; setState(state);
+      }
+      if (state === "funds_held") stepDone(3, "funds_held");
+      if (state === "completed" || state === "failed"){ finalState = state; break; }
     }
-    log("account created ✓ now logging in for tokens", "ok");
   }
-  setAuthStage("Logging in — verifying your password securely (argon2id) and issuing a JWT pair");
-  log("POST /v1/auth/login {" + email + "} → {access_token, refresh_token, expires_in}", "info");
-  var login;
-  try {
-    login = await apiOnce("/v1/auth/login", { method:"POST", timeout:180000, body:{ email:email, password:password } }); // never auto-retried
-  } catch (e){
-    if (e.status === 401) throw new Error("Wrong email or password. New here? Switch to Sign up (password must be 12–128 characters).");
-    throw e;
+  if (!finalState){
+    log("still not final after ~60s of polling — follow up with GET /v1/transfers/" + tid, "warn");
+    formMsg("Transfer " + tid + " is taking unusually long. Your balance below is refreshed from the API.", "err");
+    await fetchBalance(); renderWallets(); pushPoint();
+    finishSaga(t0, tid, key, amount, payeeWalletId, state || "pending");
+    return;
   }
-  if (!login.data || !login.data.access_token) throw new Error("Login returned no access_token.");
-  AUTH.demo = false;
-  storeTokens(login.data, email);
-  log("JWT issued ✓ EdDSA-signed, TTL " + (login.data.expires_in || 900) + "s · refresh token stored for rotation", "ok");
-  var me = await api("/v1/auth/me", { token: AUTH.accessToken });
-  if (me.data && me.data.id) AUTH.userId = me.data.id;
-  log("GET /v1/auth/me → " + (me.data && me.data.email) + " · id " + AUTH.userId, "ok");
-  setAuthStage("Signed in — opening your USD wallet");
-  var name = displayName(email);
-  S.users.alice = { name:name, balance:0, held:0, walletId:"", token:AUTH.accessToken, email:email, emailDemo:email };
-  var w = await api("/v1/wallets", { method:"POST", token:AUTH.accessToken, body:{ currency:"USD" } });
-  S.users.alice.walletId = w.data.id;
-  log("your wallet created: " + w.data.id, "ok");
-  setAuthStage("Seeding your wallet with a $50 deposit");
-  await api("/v1/wallets/" + w.data.id + "/deposits", { method:"POST", token:AUTH.accessToken,
-    idem:uuid(), body:{ amount:5000, currency:"USD" } });
-  setAuthStage("Setting up Bob, your demo payee (his signup also hashes securely)");
-  S.users.bob = { name:"Bob", balance:0, held:0, walletId:"", token:null, email:null, emailDemo:"bob@example.com" };
-  await setupUser("bob", Date.now().toString(36));
-  bobBackup = { walletId:S.users.bob.walletId, token:S.users.bob.token, email:S.users.bob.email };
-  await fetchBalance("alice"); await fetchBalance("bob");
-  S.from = "alice"; S.to = "bob"; S.lastTransfer = null;
-  shownBal = { alice:0, bob:0 };
-  S.ledger = []; S.volume = 5000; S.count = 0;
-  S.historyPts = [{alice:0,bob:0},{alice:S.users.alice.balance,bob:S.users.bob.balance}];
-  $("history").innerHTML = "";
-  addLedger([
-    { account:"External / bank", debit:5000, credit:0, ref:"deposit (derived)" },
-    { account:name + " wallet", debit:0, credit:5000, ref:"deposit (derived)" }
-  ]);
-  addHistory("🏦", "Deposit → " + name, "Live backend · welcome deposit", 5000, "COMPLETED", "pill-ok");
-  $("retryBtn").disabled = true;
-  $("sub-alice").textContent = "USD wallet · you";
-  $("sub-bob").textContent = "USD wallet · payee";
-  $("payeeLabel").textContent = "Bob (auto-created demo payee)";
-  S.live.connected = true;
-  log("signed in ✓ " + name + " " + fmt(S.users.alice.balance) + " · Bob " + fmt(S.users.bob.balance) + " — press Pay for a real saga", "ok");
+  setState(finalState);
+  if (finalState === "failed"){
+    stepFail(3, "saga failed");
+    await fetchBalance(); renderWallets(); pushPoint();
+    if (!isRetry) addHistory("✗", S.me.name + " → Payee", "state=failed · " + tid, amount, "FAILED", "pill-bad");
+    formMsg("Transfer failed on the backend (state=failed) — likely insufficient funds. Balance refreshed from the API.", "err");
+    finishSaga(t0, tid, key, amount, payeeWalletId, "failed");
+    return;
+  }
+  stepDone(3, "funds_held");
+  stepDone(4, "credited receiver");
+  if (!isRetry){
+    addLedger([
+      { account: S.me.name + " wallet", debit: amount, credit: 0, ref: tid.slice(0, 13) + " hold" },
+      { account: "Holds account", debit: 0, credit: amount, ref: tid.slice(0, 13) + " hold" },
+      { account: "Holds account", debit: amount, credit: 0, ref: tid.slice(0, 13) + " capture" },
+      { account: "Payee wallet", debit: 0, credit: amount, ref: tid.slice(0, 13) + " capture" }
+    ]);
+    S.volume += amount; S.count += 1;
+  }
+  stepActive(5);
+  await fetchBalance();
+  renderWallets("payee", isRetry ? null : amount);
+  pushPoint();
+  stepDone(5, fmt(S.me.balance));
+  if (!isRetry) addHistory("→", S.me.name + " → Payee", "Saga completed · " + tid, amount, "COMPLETED", "pill-ok");
+  formMsg("✓ Real transfer completed — " + fmt(amount) + " sent. Balance read back from the API.", "ok");
+  finishSaga(t0, tid, key, amount, payeeWalletId, "completed");
 }
-/* payee override */
+async function deposit(){
+  var key = uuid();
+  log("POST /v1/wallets/" + S.me.walletId + "/deposits {amount:5000}", "info");
+  await api("/v1/wallets/" + S.me.walletId + "/deposits", {
+    method: "POST", token: AUTH.accessToken, idem: key, wakeRetry: true,
+    onWake: function(){ formMsg("Backend is waking up — retrying your deposit…", "wait"); },
+    body: { amount: 5000, currency: "USD" }
+  });
+  await fetchBalance();
+  renderWallets("me", 5000);
+  addLedger([
+    { account: "External / bank", debit: 5000, credit: 0, ref: "deposit" },
+    { account: S.me.name + " wallet", debit: 0, credit: 5000, ref: "deposit" }
+  ]);
+  pushPoint();
+  addHistory("↓", "Deposit → " + S.me.name, "Credited by the backend", 5000, "COMPLETED", "pill-ok");
+  formMsg("✓ $50.00 deposited. Balance read back from the API.", "ok");
+  log("deposit credited · balance " + fmt(S.me.balance) + " (from API)", "ok");
+}
+
+/* ---------------- dashboard controls ---------------- */
+function parseAmount(){
+  var v = parseFloat($("amount").value);
+  if (!isFinite(v) || v <= 0) return null;
+  return Math.round(v * 100);
+}
 $("payeeBtn").addEventListener("click", function(){
   var id = $("payeeWallet").value.trim();
-  if (!id){ formMsg("Paste a payee wallet ID first, or leave it empty to pay Bob.", "err"); return; }
-  if (id === S.users.alice.walletId){ formMsg("That's your own wallet — pick someone else's.", "err"); return; }
-  S.users.bob = { name:"Payee", balance:0, held:0, walletId:id, token:null, email:null,
-                  emailDemo:"external payee", external:true };
-  S.from = "alice"; S.to = "bob";
-  $("sub-bob").textContent = "external wallet · balance private";
-  $("bal-bob").textContent = "—";
-  $("payeeLabel").textContent = "external wallet " + id;
-  applyNames();
-  log("payee set to external wallet " + id + " — transfers will credit them; their balance stays private (ownership checks)", "warn");
-  formMsg("Payee set. Send money and watch the saga — the credit lands in their wallet.", "ok");
+  if (!id){ formMsg("Paste the receiver's wallet ID first.", "err"); $("payeeWallet").focus(); return; }
+  if (id === S.me.walletId){ formMsg("That's your own wallet — paste someone else's wallet ID.", "err"); return; }
+  S.payee.walletId = id;
+  renderWallets();
+  log("payee set to wallet " + id, "info");
+  formMsg("Payee set. Enter an amount and press Pay now.", "ok");
 });
-$("payeeReset").addEventListener("click", async function(){
-  if (!bobBackup) return;
-  S.users.bob = { name:"Bob", balance:0, held:0, walletId:bobBackup.walletId, token:bobBackup.token,
-                  email:bobBackup.email, emailDemo:"bob@example.com" };
-  $("payeeWallet").value = "";
-  $("sub-bob").textContent = "USD wallet · payee";
-  $("payeeLabel").textContent = "Bob (auto-created demo payee)";
-  await fetchBalance("bob");
-  shownBal.bob = S.users.bob.balance;
-  applyNames(); renderWallets();
-  log("payee reset to Bob (" + bobBackup.walletId + ")", "info");
+document.querySelectorAll("[data-amt]").forEach(function(chip){
+  chip.addEventListener("click", function(){ $("amount").value = Number(chip.dataset.amt).toFixed(2); });
 });
-/* auth form wiring — Google / GitHub / email magic link (+ live email+password) */
+$("idemNew").addEventListener("click", function(){
+  S.idemKey = uuid(); $("idemKey").textContent = S.idemKey;
+  log("new Idempotency-Key generated: " + S.idemKey);
+});
+$("payBtn").addEventListener("click", async function(){
+  if (S.busy) return;
+  if (!S.payee.walletId){
+    formMsg("Set a payee first — paste the receiver's wallet ID above and tap Set payee.", "err");
+    $("payeeWallet").focus(); return;
+  }
+  var amount = parseAmount();
+  if (!amount){ formMsg("Enter an amount above $0.00 first.", "err"); return; }
+  if (amount > S.me.balance){
+    formMsg("You have " + fmt(S.me.balance) + " available — deposit first or lower the amount.", "err"); return;
+  }
+  setBusy(true);
+  try { await sendTransfer(amount, S.idemKey, S.payee.walletId, false); }
+  catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
+  setBusy(false);
+});
+$("retryBtn").addEventListener("click", async function(){
+  if (S.busy || !S.lastTransfer) return;
+  var lt = S.lastTransfer;
+  setBusy(true);
+  try {
+    log("Retrying with SAME Idempotency-Key " + lt.key.slice(0, 13) + "… — backend should return the original transfer", "warn");
+    await sendTransfer(lt.amount, lt.key, lt.payeeWalletId, true);
+  } catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
+  setBusy(false);
+});
+$("depositBtn").addEventListener("click", async function(){
+  if (S.busy) return;
+  setBusy(true);
+  try { await deposit(); }
+  catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
+  setBusy(false);
+});
+
+/* ---------------- auth screen ---------------- */
 function authMsg(msg, cls){ var m = $("authMsg"); m.textContent = msg; m.className = "auth-msg " + (cls || ""); }
-/* Patient progress for the free tier: ~90s wake + 15-70s argon2. One submit only. */
-var authProgressTimer = null, authProgressStart = 0, authProgressStage = "", authInFlight = false;
+var authProgressTimer = null, authProgressStart = 0, authProgressStage = "";
 function renderAuthProgress(){
   var elapsed = Math.floor((Date.now() - authProgressStart) / 1000);
-  authMsg(authProgressStage + " — backend waking / hashing password securely, this can take a minute on the free tier. " +
-    "Please keep this page open and don't resubmit (" + elapsed + "s elapsed, allowing up to 3 minutes).", "wait");
+  authMsg(authProgressStage + " — the backend can take a minute to wake up on the free tier. " +
+    "Please keep this page open and don't resubmit (" + elapsed + "s elapsed).", "wait");
   $("authProgressBar").style.width = Math.min(96, 2 + elapsed / 180 * 94) + "%";
 }
 function startAuthProgress(stage){
@@ -1558,191 +1123,139 @@ function startAuthProgress(stage){
 function setAuthStage(stage){
   authProgressStage = stage;
   if (authProgressTimer) renderAuthProgress();
-  else authMsg(stage + " — backend waking / hashing password securely, this can take a minute on the free tier. Please wait.", "wait");
 }
 function stopAuthProgress(){
   clearInterval(authProgressTimer); authProgressTimer = null;
   $("authProgress").hidden = true;
 }
-function updateAuthModeUI(){
-  var live = S.mode === "live";
-  $("liveFields").hidden = !live;
-  $("authDivider").textContent = live ? "or with email + password" : "or with email";
-  $("authSub").textContent = live
-    ? "Your live backend supports email + password today. Google, GitHub and magic links aren't configured on it yet — those open a labelled demo session."
-    : "Choose how you want to continue to your dashboard.";
-  $("authSubmit").textContent = live
-    ? (AUTH.tab === "signup" ? "Create account & open wallet" : "Log in to live backend")
-    : "Send login link";
-  $("authHint").textContent = live
-    ? "Live mode authenticates against your real Render gateway — account, wallet and transfers are stored in its PostgreSQL database. Passwords must be 12–128 characters. Free tier can take a minute or more to wake; PayFlow waits up to 3 minutes, so don't resubmit."
-    : "Demo mode simulates Google, GitHub and magic-link sign-in in your browser and mints a simulated JWT — no real account, email or OAuth happens. Switch to Live backend for real authentication.";
+function setAuthBusy(b){
+  authInFlight = b;
+  $("authSubmit").disabled = b;
+  $("googleBtn").setAttribute("aria-disabled", String(b));
+  $("githubBtn").setAttribute("aria-disabled", String(b));
+  if (!b) $("authSubmit").textContent = AUTH.tab === "signup" ? "Create account" : "Log in";
 }
-function setLiveTab(tab){
+function setAuthTab(tab){
   AUTH.tab = tab;
   $("confirmField").hidden = tab !== "signup";
-  $("liveToggleText").textContent = tab === "signup" ? "Already have an account?" : "New here?";
-  $("liveToggleBtn").textContent = tab === "signup" ? "Log in instead" : "Create an account";
+  $("authToggleText").textContent = tab === "signup" ? "Already have an account?" : "New here?";
+  $("authToggleBtn").textContent = tab === "signup" ? "Log in instead" : "Create an account";
   $("authPassword").setAttribute("autocomplete", tab === "signup" ? "new-password" : "current-password");
-  updateAuthModeUI();
+  $("authSubmit").textContent = tab === "signup" ? "Create account" : "Log in";
   authMsg("");
 }
-function resetAuthView(){
-  $("authInbox").hidden = true;
-  $("authMain").hidden = false;
-  $("providerModal").hidden = true;
-  $("modalPicker").hidden = false;
-  $("modalConnecting").hidden = true;
-  var m = $("inboxMsg"); m.textContent = ""; m.className = "auth-msg";
-}
-$("liveToggleBtn").addEventListener("click", function(){
-  setLiveTab(AUTH.tab === "signup" ? "login" : "signup");
+$("authToggleBtn").addEventListener("click", function(){
+  setAuthTab(AUTH.tab === "signup" ? "login" : "signup");
 });
-$("authModeDemo").addEventListener("click", function(){ setMode("demo"); authMsg(""); });
-$("authModeLive").addEventListener("click", function(){ setMode("live"); authMsg(""); });
 $("eyeBtn").addEventListener("click", function(){
   var inp = $("authPassword");
   inp.type = inp.type === "password" ? "text" : "password";
   this.textContent = inp.type === "password" ? "Show" : "Hide";
 });
-/* enter a labelled demo session (provider / magic-link simulation) */
-async function enterDemoSession(email, providerLabel, nameOverride){
-  AUTH.demo = true; AUTH.userId = null; AUTH.provider = providerLabel;
-  storeTokens(mintDemoTokens(email), email);
-  reseedDemo(email, nameOverride);
-  log("demo sign-in via " + providerLabel + " ✓ simulated JWT issued for " + email + " (EdDSA shape, 15-min TTL)", "ok");
-  log("seed state: you deposited $50.00, paid Bob $15.00 → you $35.00 · Bob $15.00", "info");
-  enterApp();
-  formMsg("✓ Signed in via " + providerLabel + " (demo). Press Pay now and watch the saga — your JWT TTL is ticking in the session panel.", "ok");
-}
-/* --- Google / GitHub account-picker simulation --- */
-var PROVIDERS = {
-  google: { label:"Google", detail:"alex.demo@example.com", email:"alex.demo@example.com" },
-  github: { label:"GitHub", detail:"@alex-demo", email:"alex.demo@example.com" }
-};
-var pendingProvider = null;
-function openProviderModal(key){
-  pendingProvider = key;
-  var pr = PROVIDERS[key];
-  $("modalLogo").innerHTML = $(key + "Btn").querySelector("svg").outerHTML;
-  $("modalTitle").textContent = "Choose an account";
-  $("modalTo").textContent = "to continue to PayFlow with " + pr.label;
-  $("accountDetail").textContent = pr.detail;
-  $("modalNote").textContent = S.mode === "live"
-    ? pr.label + " sign-in isn't configured on your live backend yet (it supports email + password only). Continuing opens a clearly-labelled demo session instead — no real " + pr.label + " authentication happens."
-    : "Demo simulation — no real " + pr.label + " sign-in happens. Picking the account opens a demo session with a simulated JWT.";
-  $("modalPicker").hidden = false;
-  $("modalConnecting").hidden = true;
-  $("providerModal").hidden = false;
-  $("accountRow").focus();
-}
-function closeProviderModal(){ $("providerModal").hidden = true; pendingProvider = null; }
-$("googleBtn").addEventListener("click", function(){ openProviderModal("google"); });
-$("githubBtn").addEventListener("click", function(){ openProviderModal("github"); });
-$("modalCancel").addEventListener("click", closeProviderModal);
-$("providerModal").addEventListener("click", function(ev){ if (ev.target === this) closeProviderModal(); });
-document.addEventListener("keydown", function(ev){
-  if (ev.key === "Escape" && !$("providerModal").hidden) closeProviderModal();
-});
-$("accountRow").addEventListener("click", async function(){
-  if (!pendingProvider || authInFlight) return;
-  var pr = PROVIDERS[pendingProvider];
-  authInFlight = true;
-  $("modalPicker").hidden = true;
-  $("modalConnecting").hidden = false;
-  $("connectingText").textContent = "Connecting to " + pr.label + " (demo simulation)…";
-  await sleep(950);
-  if (S.mode !== "demo") setMode("demo"); /* labelled demo session, never fake live OAuth */
-  closeProviderModal();
-  await enterDemoSession(pr.email, pr.label + " (demo simulation)", "Alex");
-  authInFlight = false;
-});
-/* --- email magic link (demo) / email+password (live) --- */
-var pendingMagicEmail = null;
+$("googleBtn").addEventListener("click", function(){ authMsg("Redirecting to Google — sign in with your personal account…", "wait"); });
+$("githubBtn").addEventListener("click", function(){ authMsg("Redirecting to GitHub — sign in with your personal account…", "wait"); });
+
+/* email + password against the real backend */
 $("authForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
-  if (authInFlight) return; /* never send a second login/signup while one is in flight */
+  if (authInFlight) return;
   var email = $("authEmail").value.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ authMsg("Enter a valid email address.", "err"); return; }
-  var btn = $("authSubmit");
-  if (S.mode === "demo"){
-    /* Magic link, simulated honestly: nothing is emailed. */
-    authInFlight = true;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span>Sending login link…';
-    await sleep(950);
-    pendingMagicEmail = email;
-    $("inboxText").innerHTML = "A login link is on its way to <b>" + esc(email) + "</b>. " +
-      "In Demo mode no real email is sent — here's the simulated message, exactly as it would land in your inbox:";
-    $("authMain").hidden = true;
-    $("authInbox").hidden = false;
-    $("openMagicBtn").focus();
-    log("magic link simulated for " + email + " — demo mode, no real email sent", "warn");
-    btn.disabled = false;
-    btn.textContent = "Send login link";
-    authInFlight = false;
-    return;
-  }
-  /* Live mode: real email+password against the Render gateway. No fake magic link. */
   var password = $("authPassword").value;
   var isSignup = AUTH.tab === "signup";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ authMsg("Enter a valid email address.", "err"); return; }
   if (!password){ authMsg("Enter your password.", "err"); return; }
   if (isSignup && password !== $("authConfirm").value){ authMsg("Passwords don't match.", "err"); return; }
   if (isSignup && (password.length < 12 || password.length > 128)){
-    authMsg("Backend rule: password must be 12–128 characters.", "err"); return;
+    authMsg("Password must be 12–128 characters.", "err"); return;
   }
-  authInFlight = true;
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>Please wait — free backend waking…';
-  startAuthProgress(isSignup ? "Signing you up" : "Logging you in");
+  setAuthBusy(true);
+  $("authSubmit").innerHTML = '<span class="spinner"></span>Please wait…';
+  startAuthProgress(isSignup ? "Creating your account" : "Logging you in");
   try {
-    AUTH.provider = "email + password (live backend)";
-    await liveAuth(email, password, isSignup);
+    await wakeBackend(isSignup ? "Creating your account" : "Logging you in");
+    if (isSignup){
+      setAuthStage("Creating your account — hashing your password securely");
+      log("POST /v1/auth/register {" + email + "}", "info");
+      try {
+        await apiOnce("/v1/auth/register", { method:"POST", timeout:180000,
+          body:{ email:email, password:password } });
+      } catch (e){
+        if (e.status === 409) throw new Error("That email is already registered — switch to Log in.");
+        throw e;
+      }
+      log("account created ✓ now logging in for tokens", "ok");
+    }
+    setAuthStage("Logging in — verifying your password securely");
+    log("POST /v1/auth/login {" + email + "}", "info");
+    var login;
+    try {
+      login = await apiOnce("/v1/auth/login", { method:"POST", timeout:180000,
+        body:{ email:email, password:password } });
+    } catch (e){
+      if (e.status === 401) throw new Error("Wrong email or password. New here? Create an account (password must be 12–128 characters).");
+      throw e;
+    }
+    if (!login.data || !login.data.access_token) throw new Error("Login returned no access_token.");
+    AUTH.provider = "Email + password";
+    AUTH.email = email;
+    storeTokens(login.data);
+    log("JWT issued ✓ TTL " + (login.data.expires_in || 900) + "s", "ok");
+    await openAccount();
     enterApp();
-    formMsg("✓ Signed in to your live backend. Hit Pay now for a real transfer saga.", "ok");
     authMsg("");
+    formMsg("✓ Signed in. Deposit funds, set a payee wallet ID, and press Pay now.", "ok");
   } catch (e){
-    authMsg(String(e.message || e) + " — check the gateway URL, that the Render service is awake, and CORS.", "err");
+    authMsg(String(e.message || e), "err");
     log(String(e.message || e), "err");
   }
   stopAuthProgress();
-  authInFlight = false;
-  btn.disabled = false;
-  updateAuthModeUI();
+  setAuthBusy(false);
 });
-/* clicking the (simulated) login link lands on the dashboard */
-$("openMagicBtn").addEventListener("click", async function(){
-  if (!pendingMagicEmail || authInFlight) return;
-  authInFlight = true;
-  this.disabled = true;
-  this.innerHTML = '<span class="spinner"></span>Verifying your login link…';
-  await sleep(800);
-  var email = pendingMagicEmail;
-  pendingMagicEmail = null;
-  resetAuthView();
-  await enterDemoSession(email, "email magic link (demo)");
-  this.disabled = false;
-  this.textContent = "Open login link →";
-  authInFlight = false;
-});
-$("resendBtn").addEventListener("click", async function(){
-  if (!pendingMagicEmail) return;
-  this.disabled = true;
-  var m = $("inboxMsg");
-  m.textContent = "Resending…";
-  m.className = "auth-msg wait";
-  await sleep(800);
-  m.textContent = "Simulated resend to " + pendingMagicEmail + " — still Demo mode, so no real email was sent. Use “Open login link” above.";
-  m.className = "auth-msg ok";
-  this.disabled = false;
-});
-$("inboxBackBtn").addEventListener("click", function(){
-  pendingMagicEmail = null;
-  resetAuthView();
-  $("authEmail").focus();
-});
-updateAuthModeUI();
-/* ---------------- login intro video + sound toggle ---------------- */
+
+/* ---------------- OAuth callback: tokens arrive in the URL hash ---------------- */
+async function handleOAuthCallback(){
+  if (!location.hash || location.hash.length < 2) return;
+  var params = new URLSearchParams(location.hash.slice(1));
+  var accessToken = params.get("access_token");
+  var refreshToken = params.get("refresh_token");
+  var provider = params.get("provider");
+  var authError = params.get("auth_error");
+  if (!accessToken && !authError) return;
+  /* clear the hash immediately so tokens don't linger in the address bar */
+  try { history.replaceState(null, "", location.pathname + location.search); }
+  catch (e){ location.hash = ""; }
+  if (authError){
+    authMsg("Sign-in failed: " + authError + " — please try again.", "err");
+    log("OAuth callback returned auth_error: " + authError, "err");
+    return;
+  }
+  AUTH.provider = provider
+    ? provider.charAt(0).toUpperCase() + provider.slice(1)
+    : "Google / GitHub";
+  storeTokens({ access_token: accessToken, refresh_token: refreshToken });
+  setAuthBusy(true);
+  $("authSubmit").innerHTML = '<span class="spinner"></span>Please wait…';
+  startAuthProgress("Signed in with " + AUTH.provider + " — opening your dashboard");
+  try {
+    await wakeBackend("Signed in with " + AUTH.provider + " — opening your dashboard");
+    await openAccount();
+    enterApp();
+    authMsg("");
+    formMsg("✓ Signed in with " + AUTH.provider + ". Deposit funds, set a payee wallet ID, and press Pay now.", "ok");
+  } catch (e){
+    if (e.status === 401){
+      AUTH.accessToken = null; AUTH.refreshToken = null;
+      authMsg("That sign-in link was rejected by the backend (401). Please sign in again.", "err");
+    } else {
+      authMsg(String(e.message || e) + " — your sign-in worked; try signing in again once the backend is awake.", "err");
+    }
+    log(String(e.message || e), "err");
+  }
+  stopAuthProgress();
+  setAuthBusy(false);
+}
+
+/* ---------------- intro video + sound toggle ---------------- */
 (function(){
   var video = $("authVideo"), wrap = $("authVideoWrap"), btn = $("soundBtn");
   if (!video || !wrap || !btn) return;
@@ -1753,7 +1266,6 @@ updateAuthModeUI();
     btn.setAttribute("aria-pressed", String(on));
     btn.setAttribute("aria-label", on ? "Turn video sound off" : "Turn video sound on");
   }
-  // If neither copy of the file is reachable, keep the plain gradient brand panel.
   var sources = video.querySelectorAll("source");
   if (sources.length) sources[sources.length - 1].addEventListener("error", function(){
     wrap.classList.add("no-video");
@@ -1763,7 +1275,6 @@ updateAuthModeUI();
     if (!video.muted){ var p = video.play(); if (p && p.catch) p.catch(function(){}); }
     setSoundUI();
   });
-  // Never let audio keep playing behind the dashboard after sign-in.
   new MutationObserver(function(){
     if (document.body.classList.contains("authed")){
       video.pause(); video.muted = true; setSoundUI();
@@ -1774,28 +1285,15 @@ updateAuthModeUI();
   if (reduced) video.pause();
   setSoundUI();
 })();
+
 /* ---------------- init ---------------- */
-S.users.alice.emailDemo = "alice@example.com";
-S.users.bob.emailDemo = "bob@example.com";
 buildSteps();
-renderServices();
 $("idemKey").textContent = S.idemKey;
-(function seed(){
-  var t = nowT();
-  S.ledger = [
-    { time: t, account: "External / bank", debit: 5000, credit: 0, ref: "dep_seed" },
-    { time: t, account: "Alice wallet", debit: 0, credit: 5000, ref: "dep_seed" },
-    { time: t, account: "Alice wallet", debit: 1500, credit: 0, ref: "tr_seed hold" },
-    { time: t, account: "Holds account", debit: 0, credit: 1500, ref: "tr_seed hold" },
-    { time: t, account: "Holds account", debit: 1500, credit: 0, ref: "tr_seed capture" },
-    { time: t, account: "Bob wallet", debit: 0, credit: 1500, ref: "tr_seed capture" }
-  ];
-  addHistory("🏦", "Deposit → Alice", "Seed deposit · dep_seed", 5000, "COMPLETED", "pill-ok");
-  addHistory("💸", "Alice → Bob", "Seed transfer · tr_seed", 1500, "COMPLETED", "pill-ok");
-  renderLedger(0);
-  renderWallets();
-  log("PayFlow ready — sign in (demo or live backend) to open your wallet", "ok");
-})();
+renderHistoryEmpty();
+renderLedger(0);
+renderWallets();
+resetSaga();
+handleOAuthCallback();
 </script>
 </body>
 </html>
