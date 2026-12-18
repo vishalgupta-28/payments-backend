@@ -55,9 +55,13 @@ func New(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 
 	auth := newProxy(cfg.AuthURL)
-	mux.Handle("POST /v1/auth/register", public(authTimeout, auth))
-	mux.Handle("POST /v1/auth/login", public(authTimeout, auth))
-	mux.Handle("POST /v1/auth/refresh", public(authTimeout, auth))
+	mux.Handle("POST /v1/auth/register", public(30*time.Second, auth))
+	mux.Handle("POST /v1/auth/login", public(30*time.Second, auth))
+	mux.Handle("POST /v1/auth/refresh", public(30*time.Second, auth))
+	mux.Handle("GET /v1/auth/google", public(30*time.Second, auth))
+	mux.Handle("GET /v1/auth/google/callback", public(30*time.Second, auth))
+	mux.Handle("GET /v1/auth/github", public(30*time.Second, auth))
+	mux.Handle("GET /v1/auth/github/callback", public(30*time.Second, auth))
 	mux.Handle("/v1/auth/", private(authTimeout, auth))
 
 	wallet := &walletAPI{client: cfg.Wallet}
