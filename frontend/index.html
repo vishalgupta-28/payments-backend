@@ -175,8 +175,17 @@ body.authed .auth-screen{display:none}
 .deposit-btn:hover{background:rgba(255,255,255,.32)}
 .deposit-btn:disabled{opacity:.5;cursor:not-allowed}
 .wallet-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.copy-btn{flex:1 1 100%;line-height:1.35;white-space:normal}
+.payee-label{display:block;font-size:13px;font-weight:800;margin-bottom:7px;line-height:1.4}
 .payee-row input.invalid{border-color:var(--bad)}
 .payee-hint{font-size:12px;color:var(--muted);line-height:1.55;margin:-6px 0 12px}
+.generate-btn{width:100%;border:0;border-radius:14px;padding:13px 16px;color:#fff;font-weight:800;
+  font-size:15px;line-height:1.35;min-height:52px;margin-bottom:14px;
+  background:linear-gradient(120deg,#043b2e,#00997a 60%,#00c2a8);
+  box-shadow:0 12px 24px -10px rgba(0,153,122,.8);transition:.2s}
+.generate-btn:hover:not(:disabled){transform:translateY(-1px)}
+.generate-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.generate-btn small{display:block;font-size:12px;font-weight:600;color:#d8fff4;margin-top:2px}
 .direction{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .dir-box{flex:1;text-align:center;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;
   padding:11px 6px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -206,7 +215,7 @@ body.authed .auth-screen{display:none}
 .ghost-btn{width:100%;margin-top:10px;border:1px solid var(--line);background:transparent;color:var(--blue);
   border-radius:14px;padding:12px;font-weight:800;min-height:46px}
 .ghost-btn:disabled{opacity:.45;cursor:not-allowed}
-.form-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:18px;line-height:1.55}
+.form-msg{font-size:13px;font-weight:700;margin-top:10px;min-height:18px;line-height:1.55;overflow-wrap:anywhere}
 .form-msg.err{color:var(--bad)} .form-msg.ok{color:var(--good)} .form-msg.wait{color:var(--warn)}
 .saga-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .state-badge{margin-left:auto;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;background:var(--panel-solid);border:1px solid var(--line)}
@@ -386,6 +395,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
 
   <div class="grid">
     <section class="card span4" aria-label="Your wallet">
+      <h2>Your wallet</h2>
+      <p class="sub">This wallet ID was generated for you when you first signed in. Share it to <b>receive</b> money — don't paste it as the receiver.</p>
       <div class="wallet" id="wallet-me">
         <div class="flash"></div><div class="delta" id="delta-me"></div>
         <div class="who"><div class="avatar" id="avatar-me">?</div><div><b id="name-me">You</b><small>USD wallet · you</small></div></div>
@@ -394,19 +405,21 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
         <div class="wid mono" id="wid-me">wallet · —</div>
         <div class="wallet-actions">
           <button class="deposit-btn" id="depositBtn">＋ Deposit $50</button>
-          <button class="deposit-btn" id="copyWalletBtn" disabled>⧉ Copy wallet ID</button>
+          <button class="deposit-btn copy-btn" id="copyWalletBtn" disabled>⧉ Copy MY wallet ID — share this to receive money</button>
         </div>
       </div>
     </section>
 
     <section class="card span4" aria-label="Send money">
       <h2>Send money</h2>
-      <p class="sub">Paste the receiver's wallet ID, enter an amount, and run the real transfer saga.</p>
+      <p class="sub">The receiver needs their own wallet ID — it is generated when <i>they</i> first sign in. Paste theirs below, or generate a real payee wallet here.</p>
+      <label class="payee-label" for="payeeWallet">Receiver wallet ID — paste theirs, or generate one</label>
       <div class="payee-row">
-        <input id="payeeWallet" type="text" placeholder="Receiver wallet ID (UUID)" aria-label="Receiver wallet ID" autocomplete="off" spellcheck="false">
+        <input id="payeeWallet" type="text" placeholder="Receiver wallet ID (UUID)" autocomplete="off" spellcheck="false">
         <button type="button" id="payeeBtn">Set payee</button>
       </div>
-      <p class="payee-hint">Share your own wallet ID (Copy button on your wallet card) so another user can pay you — or paste theirs here. It must be a full UUID, not a short number.</p>
+      <p class="payee-hint">Not your own ID — “Copy MY wallet ID” on the left copies <b>yours</b>, for other people to pay you. The receiver's ID must be a full UUID, not a short number like 001.</p>
+      <button type="button" class="generate-btn" id="generatePayeeBtn">＋ Generate payee wallet<small>Creates a real second user + USD wallet on your backend and fills it in above</small></button>
       <div class="direction">
         <div class="dir-box"><span id="fromName">You</span><small>from</small></div>
         <span class="dir-arrow" aria-hidden="true">→</span>
@@ -426,6 +439,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
     </section>
 
     <section class="card span4" aria-label="Payee wallet">
+      <h2>Receiver wallet</h2>
+      <p class="sub">The other person's wallet — whoever you set or generate in Send money.</p>
       <div class="wallet payee" id="wallet-payee">
         <div class="flash"></div><div class="delta" id="delta-payee"></div>
         <div class="who"><div class="avatar">P</div><div><b>Payee</b><small>USD wallet · receiver</small></div></div>
@@ -503,7 +518,7 @@ var S = {
   lastTransfer: null,
   volume: 0, count: 0,
   me:    { name:"You", balance:0, walletId:"" },
-  payee: { walletId:"" },
+  payee: { walletId:"", email:"" },
   ledger: [],
   pts: []
 };
@@ -550,7 +565,10 @@ function renderWallets(flash, deltaMinor){
   $("avatar-me").textContent = S.me.name.charAt(0).toUpperCase();
   $("fromName").textContent = S.me.name;
   $("wid-payee").textContent = S.payee.walletId ? "wallet · " + S.payee.walletId : "No payee set yet";
-  $("held-payee").textContent = S.payee.walletId ? "Balance stays private" : "Paste a wallet ID in Send money";
+  $("held-payee").textContent = S.payee.email
+    ? "Generated payee · " + S.payee.email
+    : (S.payee.walletId ? "Balance stays private" : "Paste or generate a wallet ID in Send money");
+  $("toName").textContent = S.payee.email ? "Generated payee" : "Payee";
   if (flash){
     var card = $("wallet-" + flash);
     card.classList.remove("flash-on"); void card.offsetWidth; card.classList.add("flash-on");
@@ -673,6 +691,7 @@ function setBusy(b){
   $("payBtn").textContent = b ? "Processing…" : "Pay now →";
   $("depositBtn").disabled = b;
   $("payeeBtn").disabled = b;
+  $("generatePayeeBtn").disabled = b;
 }
 
 /* ---------------- backend API (with wake-up retries) ---------------- */
@@ -895,12 +914,12 @@ function clearSession(){
   AUTH.accessToken = null; AUTH.refreshToken = null; AUTH.email = null; AUTH.name = null;
   AUTH.userId = null; AUTH.provider = null; AUTH.expiresAt = 0;
   S.me = { name:"You", balance:0, walletId:"" };
-  S.payee = { walletId:"" };
+  S.payee = { walletId:"", email:"" };
   S.ledger = []; S.pts = []; S.volume = 0; S.count = 0; S.lastTransfer = null;
   shownBal = 0;
   $("payeeWallet").value = "";
   $("payeeWallet").classList.remove("invalid");
-  $("copyWalletBtn").textContent = "⧉ Copy wallet ID";
+  $("copyWalletBtn").textContent = "⧉ Copy MY wallet ID — share this to receive money";
   $("retryBtn").disabled = true;
   $("statSaga").textContent = "—";
   renderHistoryEmpty(); renderLedger(0); renderWallets(); resetSaga(); formMsg("");
@@ -1086,14 +1105,14 @@ async function deposit(){
 
 /* ---------------- dashboard controls ---------------- */
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var PAYEE_UUID_MSG = "Payee must be a real wallet ID (UUID) — sign in as another user or paste their wallet ID. Example format: 5611ba2b-a613-4297-9887-8cea34112c7f";
+var PAYEE_UUID_MSG = "Receiver must be a real wallet ID (UUID) — paste theirs, or tap “Generate payee wallet” and PayFlow will create one. Example format: 5611ba2b-a613-4297-9887-8cea34112c7f";
 function isUuid(v){ return UUID_RE.test(String(v || "").trim()); }
 /* Returns the validated payee wallet ID, or null after showing why not. */
 function validatePayee(id){
   var input = $("payeeWallet");
   if (!id){
     input.classList.remove("invalid");
-    formMsg("Paste the receiver's wallet ID first.", "err"); input.focus(); return null;
+    formMsg("Paste the receiver's wallet ID first — or tap “Generate payee wallet”.", "err"); input.focus(); return null;
   }
   if (!isUuid(id)){
     input.classList.add("invalid"); input.setAttribute("aria-invalid", "true");
@@ -1103,7 +1122,7 @@ function validatePayee(id){
   }
   input.classList.remove("invalid"); input.removeAttribute("aria-invalid");
   if (id === S.me.walletId){
-    formMsg("That's your own wallet — paste someone else's wallet ID.", "err"); input.focus(); return null;
+    formMsg("That's YOUR wallet ID (the one “Copy MY wallet ID” copies) — the receiver needs a different wallet. Paste theirs, or tap “Generate payee wallet”.", "err"); input.focus(); return null;
   }
   return id;
 }
@@ -1115,6 +1134,7 @@ function parseAmount(){
 $("payeeBtn").addEventListener("click", function(){
   var id = validatePayee($("payeeWallet").value.trim());
   if (!id) return;
+  if (id !== S.payee.walletId) S.payee.email = "";
   S.payee.walletId = id;
   renderWallets();
   log("payee set to wallet " + id, "info");
@@ -1125,8 +1145,122 @@ $("payeeWallet").addEventListener("input", function(){
   /* Editing the field after setting a payee unsets it, so Pay now can
      never send to a stale ID different from what's on screen. */
   if (S.payee.walletId && this.value.trim() !== S.payee.walletId){
-    S.payee.walletId = "";
+    S.payee.walletId = ""; S.payee.email = "";
     renderWallets();
+  }
+});
+/* ---- Generate payee wallet: a wallet ID is minted when a user first
+   signs in, so to get a receiver we create a real second user on the
+   backend, log them in, and open their USD wallet. Their token is used
+   only for that wallet call and then discarded — your session is
+   untouched. ---- */
+function randomToken(len, alphabet){
+  var out = "", i;
+  if (window.crypto && crypto.getRandomValues){
+    var buf = new Uint32Array(len);
+    crypto.getRandomValues(buf);
+    for (i = 0; i < len; i++) out += alphabet[buf[i] % alphabet.length];
+  } else {
+    for (i = 0; i < len; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return out;
+}
+async function payeeApi(path, opts, onRetry){
+  for (var attempt = 1; ; attempt++){
+    try { return await apiOnce(path, opts); }
+    catch (e){
+      /* Only retry when the backend didn't answer (waking up / network).
+         A real HTTP error (409, 401…) is returned to the caller at once. */
+      if (e.status || attempt >= 4 || (e.timeout && attempt >= 2)) throw e;
+      var waitS = attempt * 4;
+      if (onRetry) onRetry(waitS);
+      log("payee generation: backend not answering on " + path + " — retrying in " + waitS + "s…", "warn");
+      await sleep(waitS * 1000);
+    }
+  }
+}
+function walletIdFrom(data){
+  if (!data) return "";
+  if (data.id) return data.id;
+  if (data.wallet && data.wallet.id) return data.wallet.id;
+  var items = Array.isArray(data) ? data : (data.wallets || data.items);
+  if (items && items.length){
+    var usd = items.filter(function(w){ return !w.currency || w.currency === "USD"; })[0] || items[0];
+    return usd.id || "";
+  }
+  return "";
+}
+$("generatePayeeBtn").addEventListener("click", async function(){
+  if (S.busy) return;
+  var btn = this, btnHtml = btn.innerHTML;
+  var email = "payee-" + randomToken(12, "abcdefghijklmnopqrstuvwxyz0123456789") + "@example.com";
+  var password = randomToken(16, "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*-_");
+  var stage = "Generating payee wallet — creating a real second user on your backend";
+  var started = Date.now();
+  function progress(){
+    var secs = Math.floor((Date.now() - started) / 1000);
+    btn.textContent = "Generating payee wallet… " + secs + "s";
+    formMsg(stage + " (" + secs + "s elapsed) — secure password hashing and backend wake-up can take a while, please keep this page open.", "wait");
+  }
+  function onRetry(waitS){
+    stage = "Generating payee wallet — backend is waking up, retrying in " + waitS + "s";
+    progress();
+  }
+  setBusy(true);
+  progress();
+  var timer = setInterval(progress, 1000);
+  try {
+    log("generating payee: POST /v1/auth/register {" + email + "}", "info");
+    try {
+      await payeeApi("/v1/auth/register",
+        { method:"POST", timeout:180000, body:{ email:email, password:password } }, onRetry);
+      log("payee user created ✓ " + email, "ok");
+    } catch (e){
+      /* A retried register can hit 409 if the first attempt actually
+         landed — the password is ours, so just log in. */
+      if (e.status !== 409) throw e;
+      log("payee user already exists (409) — logging in instead", "warn");
+    }
+    stage = "Generating payee wallet — logging the new user in";
+    progress();
+    log("generating payee: POST /v1/auth/login {" + email + "}", "info");
+    var login = await payeeApi("/v1/auth/login",
+      { method:"POST", timeout:180000, body:{ email:email, password:password } }, onRetry);
+    var payeeToken = login.data && login.data.access_token;
+    if (!payeeToken) throw new Error("Payee login returned no access_token.");
+    stage = "Generating payee wallet — opening their USD wallet";
+    progress();
+    log("generating payee: POST /v1/wallets {currency:USD} with the payee's token", "info");
+    var walletId = "";
+    try {
+      var created = await payeeApi("/v1/wallets",
+        { method:"POST", timeout:180000, token:payeeToken, body:{ currency:"USD" } }, onRetry);
+      walletId = walletIdFrom(created.data);
+    } catch (e){
+      if (e.status !== 409) throw e;
+      log("payee already has a USD wallet (409) — loading it with GET /v1/wallets", "warn");
+    }
+    if (!walletId){
+      var list = await payeeApi("/v1/wallets", { timeout:180000, token:payeeToken }, onRetry);
+      walletId = walletIdFrom(list.data);
+    }
+    if (!isUuid(walletId)) throw new Error("Backend did not return a valid payee wallet ID.");
+    if (walletId === S.me.walletId) throw new Error("Generated wallet matches your own — please try again.");
+    $("payeeWallet").value = walletId;
+    $("payeeWallet").classList.remove("invalid");
+    $("payeeWallet").removeAttribute("aria-invalid");
+    S.payee.walletId = walletId;
+    S.payee.email = email;
+    renderWallets("payee");
+    log("payee wallet generated ✓ " + walletId + " · " + email + " (real second user)", "ok");
+    formMsg("Payee wallet generated: " + walletId + " (real second user on your backend) — now enter an amount and press Pay now.", "ok");
+  } catch (e){
+    formMsg("Couldn't generate a payee wallet: " + String(e.message || e) + " — try again, or paste a receiver's wallet ID.", "err");
+    log("payee generation failed: " + String(e.message || e), "err");
+  } finally {
+    clearInterval(timer);
+    btn.innerHTML = btnHtml;
+    setBusy(false);
   }
 });
 document.querySelectorAll("[data-amt]").forEach(function(chip){
@@ -1144,13 +1278,13 @@ $("payBtn").addEventListener("click", async function(){
   if (typed && typed !== S.payee.walletId){
     var id = validatePayee(typed);
     if (!id) return;
-    S.payee.walletId = id;
+    S.payee.walletId = id; S.payee.email = "";
     renderWallets();
     log("payee set to wallet " + id, "info");
   }
   if (!S.payee.walletId || !isUuid(S.payee.walletId)){
     if (S.payee.walletId) validatePayee(S.payee.walletId);
-    else formMsg("Set a payee first — paste the receiver's wallet ID above and tap Set payee. " + PAYEE_UUID_MSG, "err");
+    else formMsg("Set a receiver first — paste their wallet ID above, or tap “Generate payee wallet”. " + PAYEE_UUID_MSG, "err");
     $("payeeWallet").focus(); return;
   }
   var amount = parseAmount();
@@ -1196,14 +1330,14 @@ $("copyWalletBtn").addEventListener("click", async function(){
   }
   clearTimeout(copyWalletTimer);
   if (copied){
-    btn.textContent = "✓ Copied!";
-    formMsg("Your wallet ID is copied — share it with the other user so they can paste it as their payee.", "ok");
-    log("wallet ID copied: " + S.me.walletId, "ok");
+    btn.textContent = "✓ Copied MY wallet ID!";
+    formMsg("Copied YOUR wallet ID — share it with someone else so they can paste it as their receiver and pay you. To pay someone, you need their ID (or generate a payee wallet).", "ok");
+    log("my wallet ID copied: " + S.me.walletId, "ok");
   } else {
     btn.textContent = "Copy failed";
-    formMsg("Couldn't copy automatically — your wallet ID is: " + S.me.walletId, "err");
+    formMsg("Couldn't copy automatically — YOUR wallet ID is: " + S.me.walletId, "err");
   }
-  copyWalletTimer = setTimeout(function(){ btn.textContent = "⧉ Copy wallet ID"; }, 2200);
+  copyWalletTimer = setTimeout(function(){ btn.textContent = "⧉ Copy MY wallet ID — share this to receive money"; }, 2200);
 });
 $("depositBtn").addEventListener("click", async function(){
   if (S.busy) return;
@@ -1312,7 +1446,7 @@ $("authForm").addEventListener("submit", async function(ev){
     await openAccount();
     enterApp();
     authMsg("");
-    formMsg("✓ Signed in. Deposit funds, set a payee wallet ID, and press Pay now.", "ok");
+    formMsg("✓ Signed in. Deposit funds, generate or paste a receiver wallet ID, and press Pay now.", "ok");
   } catch (e){
     authMsg(String(e.message || e), "err");
     log(String(e.message || e), "err");
@@ -1350,7 +1484,7 @@ async function handleOAuthCallback(){
     await openAccount();
     enterApp();
     authMsg("");
-    formMsg("✓ Signed in with " + AUTH.provider + ". Deposit funds, set a payee wallet ID, and press Pay now.", "ok");
+    formMsg("✓ Signed in with " + AUTH.provider + ". Deposit funds, generate or paste a receiver wallet ID, and press Pay now.", "ok");
   } catch (e){
     if (e.status === 401){
       AUTH.accessToken = null; AUTH.refreshToken = null;
