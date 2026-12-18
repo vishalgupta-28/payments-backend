@@ -1,0 +1,45 @@
+# Free-tier Render image: ALL services in ONE container.
+#
+# Render's free plan gives one web service (512 MB RAM, sleeps when idle),
+# so this image packs the whole system into it:
+#   gateway (public, binds $PORT) + auth + wallet + transfer +
+#   notification + webhook + nats-server (JetStream) + redis-server.
+# PostgreSQL is external (Neon free) via DATABASE_URL; see render.yaml.
+#
+# render-entrypoint.sh generates keys/certs, bootstraps the databases,
+# runs migrations, then starts everything on 127.0.0.1.
+
+# Stage 1: build every binary (same toolchain as the main Dockerfile).
+FROM golang:1.26.11-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    for s in gateway auth wallet transfer notification webhook devca; do \
+      CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+        -o /out/$s ./cmd/$s || exit 1; \
+    done
+
+# Stage 2: nats-server binary from the official image (same version as
+# docker-compose.yml).
+FROM nats:2.11-alpine AS nats
+
+# Stage 3: what ships. Alpine (not distroless) because the entrypoint needs
+# a shell, psql for DB bootstrap, redis-server, and openssl for auth keys.
+FROM alpine:3.22
+RUN apk add --no-cache \
+      ca-certificates \
+      openssl \
+      postgresql17-client \
+      redis \
+      tzdata \
+ && addgroup -S app && adduser -S app -G app
+COPY --from=build /out/ /app/bin/
+COPY --from=nats /usr/local/bin/nats-server /usr/local/bin/nats-server
+COPY render-entrypoint.sh /app/render-entrypoint.sh
+RUN chmod +x /app/render-entrypoint.sh
+USER app
+# Only $PORT (gateway) is exposed by Render; the rest is 127.0.0.1 only.
+ENTRYPOINT ["/app/render-entrypoint.sh"]
