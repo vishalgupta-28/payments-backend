@@ -165,15 +165,15 @@ func (h *Handler) adminView(w http.ResponseWriter, r *http.Request) error {
 		http.Error(w, "forbidden", http.StatusForbidden)
 		return nil
 	}
-	rows, err := h.svc.pool.Query(r.Context(), `SELECT u.id::text, u.email, u.created_at, COALESCE(string_agg(o.provider, ','), 'email/password') FROM users u LEFT JOIN oauth_identities o ON o.user_id=u.id GROUP BY u.id, u.email, u.created_at ORDER BY u.created_at`)
+	rows, err := h.svc.pool.Query(r.Context(), `SELECT u.id::text, u.email, u.created_at, COALESCE(string_agg(o.provider, ','), 'email/password'), COALESCE(string_agg(NULLIF(o.display_name,''), ','), '') FROM users u LEFT JOIN oauth_identities o ON o.user_id=u.id GROUP BY u.id, u.email, u.created_at ORDER BY u.created_at`)
 	if err != nil { return err }
 	defer rows.Close()
 	type row struct{ ID, Email, Provider string; CreatedAt time.Time }
 	out := []map[string]any{}
 	for rows.Next() {
-		var id, email, prov string; var created time.Time
-		if err := rows.Scan(&id, &email, &created, &prov); err != nil { return err }
-		out = append(out, map[string]any{"id": id, "email": email, "provider": prov, "created_at": created})
+		var id, email, prov, name string; var created time.Time
+		if err := rows.Scan(&id, &email, &created, &prov, &name); err != nil { return err }
+		out = append(out, map[string]any{"id": id, "email": email, "provider": prov, "name": name, "created_at": created})
 	}
 	w.Header().Set("Content-Type", "application/json")
 	return json.NewEncoder(w).Encode(out)

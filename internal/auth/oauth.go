@@ -111,12 +111,12 @@ func (h *Handler) oauthCallback(name string) http.HandlerFunc {
 			fail("token_exchange_failed")
 			return
 		}
-		providerID, email, err := fetchProviderUser(r.Context(), p, access)
+		providerID, email, displayName, err := fetchProviderUser(r.Context(), p, access)
 		if err != nil || email == "" {
 			fail("no_email_from_provider")
 			return
 		}
-		tokens, err := h.svc.OAuthLogin(r.Context(), name, providerID, email)
+		tokens, err := h.svc.OAuthLogin(r.Context(), name, providerID, email, displayName)
 		if err != nil {
 			slog.ErrorContext(r.Context(), "oauth login failed", "provider", name, "err", err)
 			fail("login_failed")
@@ -153,7 +153,7 @@ func exchangeCode(ctx context.Context, p oauthProvider, code string) (string, er
 	return out.AccessToken, nil
 }
 
-func fetchProviderUser(ctx context.Context, p oauthProvider, access string) (string, string, error) {
+func fetchProviderUser(ctx context.Context, p oauthProvider, access string) (string, string, string, error) {
 	get := func(u string) ([]byte, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 		if err != nil {
@@ -170,24 +170,27 @@ func fetchProviderUser(ctx context.Context, p oauthProvider, access string) (str
 	}
 	body, err := get(p.userURL)
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	if p.name == "google" {
 		var u struct {
 			Sub   string `json:"sub"`
 			Email string `json:"email"`
+			Name  string `json:"name"`
 		}
 		if err := json.Unmarshal(body, &u); err != nil {
-			return "", "", err
+			return "", "", "", err
 		}
-		return u.Sub, u.Email, nil
+		return u.Sub, u.Email, u.Name, nil
 	}
 	var u struct {
 		ID    int64  `json:"id"`
 		Email string `json:"email"`
+		Name  string `json:"name"`
+		Login string `json:"login"`
 	}
 	if err := json.Unmarshal(body, &u); err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	email := u.Email
 	if email == "" {
@@ -210,12 +213,12 @@ func fetchProviderUser(ctx context.Context, p oauthProvider, access string) (str
 			}
 		}
 	}
-	return fmt.Sprint(u.ID), email, nil
+	name := u.Name; if name == "" { name = u.Login }; return fmt.Sprint(u.ID), email, name, nil
 }
 
 // OAuthLogin finds or creates the local user for a provider identity and
 // issues a token pair.
-func (s *Service) OAuthLogin(ctx context.Context, provider, providerUserID, email string) (Tokens, error) {
+func (s *Service) OAuthLogin(ctx context.Context, provider, providerUserID, email, displayName string) (Tokens, error) {
 	email = strings.TrimSpace(strings.ToLower(email))
 	var userID uuid.UUID
 	err := s.pool.QueryRow(ctx,
@@ -234,14 +237,15 @@ func (s *Service) OAuthLogin(ctx context.Context, provider, providerUserID, emai
 			return Tokens{}, err
 		}
 		if _, err := s.pool.Exec(ctx,
-			`INSERT INTO oauth_identities (provider, provider_user_id, user_id, email) VALUES ($1,$2,$3,$4)
-			 ON CONFLICT (provider, provider_user_id) DO NOTHING`,
-			provider, providerUserID, userID, email); err != nil {
+			`INSERT INTO oauth_identities (provider, provider_user_id, user_id, email, display_name) VALUES ($1,$2,$3,$4,$5)
+			 ON CONFLICT (provider, provider_user_id) DO UPDATE SET display_name=EXCLUDED.display_name`,
+			provider, providerUserID, userID, email, displayName); err != nil {
 			return Tokens{}, fmt.Errorf("link oauth identity: %w", err)
 		}
 	} else if err != nil {
 		return Tokens{}, err
 	}
+	s.pool.Exec(ctx, `UPDATE oauth_identities SET display_name=$3 WHERE provider=$1 AND provider_user_id=$2 AND $3<>''`, provider, providerUserID, displayName)
 	s.pool.Exec(ctx, `UPDATE users SET password_hash='oauth-no-password' WHERE id=$1 AND password_hash IS NULL`, userID)
 	return s.issue(ctx, s.q, userID, uuid.New(), nil)
 }

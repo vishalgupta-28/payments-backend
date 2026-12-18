@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE oauth_identities ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
+COMMIT;
