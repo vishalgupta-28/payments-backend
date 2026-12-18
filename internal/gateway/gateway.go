@@ -55,6 +55,7 @@ func New(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 
 	auth := newProxy(cfg.AuthURL)
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Header().Set("Content-Type","application/json"); w.Write([]byte(`{"status":"ok"}`)) })
 	mux.Handle("POST /v1/auth/register", public(30*time.Second, auth))
 	mux.Handle("POST /v1/auth/login", public(30*time.Second, auth))
 	mux.Handle("POST /v1/auth/refresh", public(30*time.Second, auth))
