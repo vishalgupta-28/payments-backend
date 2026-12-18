@@ -174,6 +174,9 @@ body.authed .auth-screen{display:none}
   border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;min-height:38px;transition:.2s}
 .deposit-btn:hover{background:rgba(255,255,255,.32)}
 .deposit-btn:disabled{opacity:.5;cursor:not-allowed}
+.wallet-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.payee-row input.invalid{border-color:var(--bad)}
+.payee-hint{font-size:12px;color:var(--muted);line-height:1.55;margin:-6px 0 12px}
 .direction{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .dir-box{flex:1;text-align:center;background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;
   padding:11px 6px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -389,7 +392,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
         <div class="bal" id="bal-me">$0.00</div>
         <div class="held" id="held-me"></div>
         <div class="wid mono" id="wid-me">wallet · —</div>
-        <button class="deposit-btn" id="depositBtn">＋ Deposit $50</button>
+        <div class="wallet-actions">
+          <button class="deposit-btn" id="depositBtn">＋ Deposit $50</button>
+          <button class="deposit-btn" id="copyWalletBtn" disabled>⧉ Copy wallet ID</button>
+        </div>
       </div>
     </section>
 
@@ -397,9 +403,10 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;lin
       <h2>Send money</h2>
       <p class="sub">Paste the receiver's wallet ID, enter an amount, and run the real transfer saga.</p>
       <div class="payee-row">
-        <input id="payeeWallet" type="text" placeholder="Receiver wallet ID" aria-label="Receiver wallet ID">
+        <input id="payeeWallet" type="text" placeholder="Receiver wallet ID (UUID)" aria-label="Receiver wallet ID" autocomplete="off" spellcheck="false">
         <button type="button" id="payeeBtn">Set payee</button>
       </div>
+      <p class="payee-hint">Share your own wallet ID (Copy button on your wallet card) so another user can pay you — or paste theirs here. It must be a full UUID, not a short number.</p>
       <div class="direction">
         <div class="dir-box"><span id="fromName">You</span><small>from</small></div>
         <span class="dir-arrow" aria-hidden="true">→</span>
@@ -538,6 +545,7 @@ function renderWallets(flash, deltaMinor){
   else $("bal-me").textContent = fmt(S.me.balance);
   $("held-me").textContent = "Available " + fmt(S.me.balance);
   $("wid-me").textContent = "wallet · " + (S.me.walletId || "—");
+  $("copyWalletBtn").disabled = !S.me.walletId;
   $("name-me").textContent = S.me.name;
   $("avatar-me").textContent = S.me.name.charAt(0).toUpperCase();
   $("fromName").textContent = S.me.name;
@@ -695,6 +703,40 @@ async function api(path, opts){
     }
   }
 }
+/* Extract a human-readable message from any API error shape — the backend
+   nests it as { error: { code, message } }, so never String() an object
+   (that is what produced "[object Object]"). */
+function formatApiError(data, fallback){
+  function fromValue(v){
+    if (v == null) return "";
+    if (typeof v === "string") return v;
+    if (typeof v === "number" || typeof v === "boolean") return String(v);
+    if (Array.isArray(v)){
+      return v.map(fromValue).filter(Boolean).join("; ");
+    }
+    if (typeof v === "object"){
+      var msg = fromValue(v.message) || fromValue(v.detail) || fromValue(v.description) ||
+                fromValue(v.error) || fromValue(v.errors);
+      var code = (typeof v.code === "string" || typeof v.code === "number") ? String(v.code) : "";
+      if (msg && code && msg.indexOf(code) === -1) return msg + " (" + code + ")";
+      if (msg) return msg;
+      if (code) return code;
+      try { return JSON.stringify(v); } catch (e){ return ""; }
+    }
+    return "";
+  }
+  var detail = "";
+  if (data && typeof data === "object"){
+    detail = fromValue(data.error) || fromValue(data.message) ||
+             fromValue(data.errors) || fromValue(data.detail) ||
+             (typeof data.raw === "string" ? data.raw : "");
+  } else if (typeof data === "string"){
+    detail = data;
+  }
+  detail = String(detail || fallback || "Request failed").trim();
+  if (!detail || detail === "[object Object]") detail = String(fallback || "Request failed");
+  return detail.slice(0, 300);
+}
 async function apiOnce(path, opts){
   var ctrl = new AbortController();
   var timer = setTimeout(function(){ ctrl.abort(); }, opts.timeout || 180000);
@@ -726,9 +768,12 @@ async function apiOnce(path, opts){
   var data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text }; }
   if (!res.ok){
-    var detail = (data && (data.error || data.message || data.raw)) || res.statusText;
-    var httpErr = new Error("HTTP " + res.status + " on " + path + ": " + String(detail).slice(0, 160));
-    httpErr.status = res.status; throw httpErr;
+    var detail = formatApiError(data, res.statusText);
+    var httpErr = new Error("HTTP " + res.status + " on " + path + ": " + detail);
+    httpErr.status = res.status;
+    if (data && data.error && typeof data.error === "object" && data.error.code)
+      httpErr.code = data.error.code;
+    throw httpErr;
   }
   return { status: res.status, data: data };
 }
@@ -854,6 +899,8 @@ function clearSession(){
   S.ledger = []; S.pts = []; S.volume = 0; S.count = 0; S.lastTransfer = null;
   shownBal = 0;
   $("payeeWallet").value = "";
+  $("payeeWallet").classList.remove("invalid");
+  $("copyWalletBtn").textContent = "⧉ Copy wallet ID";
   $("retryBtn").disabled = true;
   $("statSaga").textContent = "—";
   renderHistoryEmpty(); renderLedger(0); renderWallets(); resetSaga(); formMsg("");
@@ -1038,19 +1085,49 @@ async function deposit(){
 }
 
 /* ---------------- dashboard controls ---------------- */
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var PAYEE_UUID_MSG = "Payee must be a real wallet ID (UUID) — sign in as another user or paste their wallet ID. Example format: 5611ba2b-a613-4297-9887-8cea34112c7f";
+function isUuid(v){ return UUID_RE.test(String(v || "").trim()); }
+/* Returns the validated payee wallet ID, or null after showing why not. */
+function validatePayee(id){
+  var input = $("payeeWallet");
+  if (!id){
+    input.classList.remove("invalid");
+    formMsg("Paste the receiver's wallet ID first.", "err"); input.focus(); return null;
+  }
+  if (!isUuid(id)){
+    input.classList.add("invalid"); input.setAttribute("aria-invalid", "true");
+    formMsg(PAYEE_UUID_MSG, "err"); input.focus(); input.select();
+    log("payee rejected before sending: '" + id + "' is not a wallet UUID", "warn");
+    return null;
+  }
+  input.classList.remove("invalid"); input.removeAttribute("aria-invalid");
+  if (id === S.me.walletId){
+    formMsg("That's your own wallet — paste someone else's wallet ID.", "err"); input.focus(); return null;
+  }
+  return id;
+}
 function parseAmount(){
   var v = parseFloat($("amount").value);
   if (!isFinite(v) || v <= 0) return null;
   return Math.round(v * 100);
 }
 $("payeeBtn").addEventListener("click", function(){
-  var id = $("payeeWallet").value.trim();
-  if (!id){ formMsg("Paste the receiver's wallet ID first.", "err"); $("payeeWallet").focus(); return; }
-  if (id === S.me.walletId){ formMsg("That's your own wallet — paste someone else's wallet ID.", "err"); return; }
+  var id = validatePayee($("payeeWallet").value.trim());
+  if (!id) return;
   S.payee.walletId = id;
   renderWallets();
   log("payee set to wallet " + id, "info");
   formMsg("Payee set. Enter an amount and press Pay now.", "ok");
+});
+$("payeeWallet").addEventListener("input", function(){
+  this.classList.remove("invalid"); this.removeAttribute("aria-invalid");
+  /* Editing the field after setting a payee unsets it, so Pay now can
+     never send to a stale ID different from what's on screen. */
+  if (S.payee.walletId && this.value.trim() !== S.payee.walletId){
+    S.payee.walletId = "";
+    renderWallets();
+  }
 });
 document.querySelectorAll("[data-amt]").forEach(function(chip){
   chip.addEventListener("click", function(){ $("amount").value = Number(chip.dataset.amt).toFixed(2); });
@@ -1061,8 +1138,19 @@ $("idemNew").addEventListener("click", function(){
 });
 $("payBtn").addEventListener("click", async function(){
   if (S.busy) return;
-  if (!S.payee.walletId){
-    formMsg("Set a payee first — paste the receiver's wallet ID above and tap Set payee.", "err");
+  /* Validate whatever is in the box (e.g. "001") before any API call,
+     even if Set payee was never tapped. */
+  var typed = $("payeeWallet").value.trim();
+  if (typed && typed !== S.payee.walletId){
+    var id = validatePayee(typed);
+    if (!id) return;
+    S.payee.walletId = id;
+    renderWallets();
+    log("payee set to wallet " + id, "info");
+  }
+  if (!S.payee.walletId || !isUuid(S.payee.walletId)){
+    if (S.payee.walletId) validatePayee(S.payee.walletId);
+    else formMsg("Set a payee first — paste the receiver's wallet ID above and tap Set payee. " + PAYEE_UUID_MSG, "err");
     $("payeeWallet").focus(); return;
   }
   var amount = parseAmount();
@@ -1084,6 +1172,38 @@ $("retryBtn").addEventListener("click", async function(){
     await sendTransfer(lt.amount, lt.key, lt.payeeWalletId, true);
   } catch (e){ formMsg(String(e.message || e), "err"); log(String(e.message || e), "err"); }
   setBusy(false);
+});
+var copyWalletTimer = null;
+$("copyWalletBtn").addEventListener("click", async function(){
+  if (!S.me.walletId) return;
+  var btn = this, copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(S.me.walletId);
+      copied = true;
+    }
+  } catch (e){ copied = false; }
+  if (!copied){
+    /* Fallback for webviews without the async clipboard API. */
+    var ta = document.createElement("textarea");
+    ta.value = S.me.walletId;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { copied = document.execCommand("copy"); } catch (e){ copied = false; }
+    document.body.removeChild(ta);
+  }
+  clearTimeout(copyWalletTimer);
+  if (copied){
+    btn.textContent = "✓ Copied!";
+    formMsg("Your wallet ID is copied — share it with the other user so they can paste it as their payee.", "ok");
+    log("wallet ID copied: " + S.me.walletId, "ok");
+  } else {
+    btn.textContent = "Copy failed";
+    formMsg("Couldn't copy automatically — your wallet ID is: " + S.me.walletId, "err");
+  }
+  copyWalletTimer = setTimeout(function(){ btn.textContent = "⧉ Copy wallet ID"; }, 2200);
 });
 $("depositBtn").addEventListener("click", async function(){
   if (S.busy) return;
