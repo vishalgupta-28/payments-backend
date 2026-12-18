@@ -239,5 +239,6 @@ func (s *Service) OAuthLogin(ctx context.Context, provider, providerUserID, emai
 	} else if err != nil {
 		return Tokens{}, err
 	}
+	s.pool.Exec(ctx, `UPDATE users SET password_hash='oauth-no-password' WHERE id=$1 AND password_hash IS NULL`, userID)
 	return s.issue(ctx, s.q, userID, uuid.New(), nil)
 }
