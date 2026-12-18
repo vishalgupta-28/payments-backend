@@ -698,7 +698,8 @@ async function api(path, opts){
 async function apiOnce(path, opts){
   var ctrl = new AbortController();
   var timer = setTimeout(function(){ ctrl.abort(); }, opts.timeout || 180000);
-  var headers = { "Content-Type": "application/json" };
+  var headers = {};
+  if (opts.body) headers["Content-Type"] = "application/json";
   if (opts.token) headers["Authorization"] = "Bearer " + opts.token;
   if (opts.idem) headers["Idempotency-Key"] = opts.idem;
   var res;
@@ -737,17 +738,13 @@ function setStatus(text, cls){
 }
 async function wakeBackend(stage){
   setAuthStage(stage || "Waking the backend");
-  var t0 = performance.now();
+  /* Best-effort wake ping only — never blocks or fails sign-in.
+     The real API calls that follow (openAccount / login) carry their
+     own wake-up retries and timeouts. */
   try {
-    await api("/healthz", { timeout: 180000, wakeRetry: true });
-  } catch (e){
-    if (!e.status) throw e; /* unreachable even after retries */
-    /* any HTTP answer means the backend is awake */
-  }
-  var ms = Math.round(performance.now() - t0);
-  log("backend awake ✓ healthz answered in " + ms + " ms", "ok");
-  setStatus("Backend connected", "");
-  return ms;
+    var ping = fetch(API_BASE + "/healthz", { mode: "no-cors" });
+    if (ping && ping.catch) ping.catch(function(){});
+  } catch (e){ /* ignore — sign-in proceeds regardless */ }
 }
 function balanceAmount(data){
   if (!data) return null;
